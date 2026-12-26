@@ -92,94 +92,49 @@ struct LektionsAblauf: View {
         let w = i + 1 < lektion.schritte.count ? "Weiter" : "Lektion abschließen"
         if s.art == "tasten" {
             return Auftrag(score: .uebung(titel: s.titel, noten: s.noten ?? [60], hand: s.hand == "L" ? .links : .rechts, anzahl: s.anzahl ?? 8),
-                           hand: s.hand == "L" ? .links : .rechts, titel: s.titel, lektion: lektion.name, schritt: schritt, ansage: s.ansage(nil), weiter: w)
+                           hand: s.hand == "L" ? .links : .rechts, titel: s.titel, stelle: stelle, ansage: s.ansage(nil), weiter: w)
         }
         guard let id = s.song, var score = bib.song(id) else { return nil }
         var b = s.von.flatMap { v in s.bis.map { v...$0 } }
         if s.nurToene == true { score = score.takte(b ?? 0...(score.bars.count - 1)).nurToene(s.hand == "L" ? .links : .rechts); b = nil }
         return Auftrag(score: score, modus: s.modus == "vorspielen" ? .vorspielen : .ueben, hand: HandWahl(rawValue: s.hand) ?? .beide,
-                       tempo: s.tempo ?? 100, bereich: b, titel: s.titel, lektion: lektion.name, schritt: schritt, ansage: s.ansage(score), weiter: w, pedal: s.pedal ?? false)
+                       tempo: s.tempo ?? 100, bereich: b, titel: s.titel, stelle: stelle, ansage: s.ansage(score), weiter: w, pedal: s.pedal ?? false)
     }
 
-    private var schritt: String { "Schritt \(i + 1) von \(lektion.schritte.count)" }
-
-    private var schrittAnzeige: some View {
-        HStack(spacing: 7) {
-            ForEach(lektion.schritte.indices, id: \.self) { k in
-                RoundedRectangle(cornerRadius: 2).fill(k <= i ? Farbe.tinte : Farbe.tinte.opacity(0.2)).frame(width: 34, height: 6)
-            }
-        }.accessibilityLabel(schritt)
-    }
+    private var stelle: Stelle { .init(lektion: lektion, nr: i) { studio.vorleser.stopp(); i = $0 } }
 
     // MARK: Schritte wählen
 
     private func starten(_ k: Int) { i = k; auswahl = false }
 
     private var schrittWahl: some View {
-        let fertig = bib.erledigt(lektion)
-        return VStack(spacing: 0) {
-            kopf(zu: { ende(nil) }) { EmptyView() }
+        VStack(spacing: 0) {
+            kopf(zu: { ende(nil) }) { Text(lektion.name).font(.titel(22)).foregroundStyle(Farbe.tinte) }
             ScrollView {
                 VStack(alignment: .leading, spacing: 26) {
                     Button { starten(bib.naechsterSchritt(lektion)) } label: { Label(bib.startText(lektion), systemImage: "play.fill") }.buttonStyle(Hauptknopf())
-                    Blatt {
-                        VStack(spacing: 0) {
-                            ForEach(lektion.schritte.indices, id: \.self) { k in
-                                Button { starten(k) } label: { zeile(k, fertig: fertig.contains(k)) }.buttonStyle(.plain)
-                            }
-                        }
-                        .padding(.horizontal, 24).padding(.vertical, 6)
-                    }
+                    Blatt { SchrittListe(lektion: lektion, waehlen: starten) }
                 }
                 .padding(.horizontal, 64).padding(.top, 20).padding(.bottom, 48)
             }
         }
     }
 
-    private func zeile(_ k: Int, fertig: Bool) -> some View {
-        HStack(spacing: 18) {
-            Text("\(k + 1)").font(.ui(17, .medium)).monospacedDigit().foregroundStyle(Farbe.tinteLeise).frame(width: 28, alignment: .leading)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(lektion.schritte[k].titel).font(.titel(19)).foregroundStyle(Farbe.tinte)
-                Text(beschreibung(lektion.schritte[k])).font(.ui(15)).foregroundStyle(Farbe.tinteLeise)
-            }
-            .lineLimit(1)
-            Spacer(minLength: 0)
-            if fertig { Image(systemName: "checkmark").font(.ui(17, .bold)).foregroundStyle(Farbe.richtig).accessibilityLabel("Erledigt") }
-        }
-        .frame(height: 62).contentShape(Rectangle())
-        .overlay(alignment: .top) { if k > 0 { Rectangle().fill(Farbe.tinte.opacity(0.12)).frame(height: 1) } }
-    }
-
-    /// Was in dem Schritt zu tun ist, zum Beispiel "Üben, beide Hände, Takte 1 bis 8".
-    private func beschreibung(_ s: Schritt) -> String {
-        if s.art == "info" { return "Erklärung" }
-        if s.art == "tasten" { return "Tasten finden" }
-        var t = [(s.modus == "vorspielen" ? Modus.vorspielen : .ueben).name]
-        if let song = s.song.flatMap(bib.song) {
-            if song.haende.count > 1 { t.append(s.hand == "R" ? "rechte Hand" : s.hand == "L" ? "linke Hand" : "beide Hände") }
-            if let a = s.von, let b = s.bis, !s.titel.contains("Takte") { t.append("Takte \(song.nummer(a)) bis \(song.nummer(b))") }
-        }
-        if let p = s.tempo, p != 100 { t.append("\(p) % Tempo") }
-        return t.joined(separator: ", ")
-    }
-
     // MARK: Erklärung
 
-    private func kopf(zu: @escaping () -> Void, @ViewBuilder _ mitte: () -> some View) -> some View {
+    private func kopf(zu: @escaping () -> Void, @ViewBuilder titel: () -> some View) -> some View {
         HStack(spacing: 8) {
             Button(action: zu) { Image(systemName: "xmark").font(.ui(20, .semibold)).foregroundStyle(Farbe.tinte).frame(width: 52, height: 52) }
                 .accessibilityLabel("Schließen")
-            Text(lektion.name).font(.titel(22)).foregroundStyle(Farbe.tinte)
+            titel()
             Spacer()
-            mitte()
             StimmSchalter(sprache: studio.sprache)
         }.padding(.horizontal, 12).frame(height: 74)
     }
 
     private func erklaerung(_ s: Schritt) -> some View {
         VStack(spacing: 0) {
-            kopf(zu: schliessen) { schrittAnzeige.padding(.trailing, 12) }
+            kopf(zu: schliessen) { LektionsTitel(stelle: stelle, zusatz: "Erklärung") }
             Spacer()
             VStack(alignment: .leading, spacing: 20) {
                 Text(s.titel).font(.titel(46, .bold)).foregroundStyle(Farbe.tinte)
@@ -220,5 +175,92 @@ struct LektionsAblauf: View {
                 if let n { Button("Nächste Lektion") { ende(n) }.buttonStyle(Hauptknopf()) }
             }.padding(.top, 14)
         }.padding(40)
+    }
+}
+
+/// Wo man in einer Lektion gerade ist, und der Weg zu einem anderen Schritt.
+struct Stelle {
+    var lektion: Lektion
+    var nr: Int
+    var springen: (Int) -> Void
+}
+
+/// Name der Lektion, darunter der Schritt als Knopf: Antippen zeigt alle Schritte.
+struct LektionsTitel: View {
+    let stelle: Stelle
+    let zusatz: String
+    var beimOeffnen: () -> Void = {}
+    @State private var offen = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(stelle.lektion.name).font(.titel(22)).foregroundStyle(Farbe.tinte).lineLimit(1).minimumScaleFactor(0.7)
+            HStack(spacing: 10) {
+                Button { beimOeffnen(); offen = true } label: {
+                    HStack(spacing: 6) {
+                        Text("Schritt \(stelle.nr + 1) von \(stelle.lektion.schritte.count)").font(.ui(15, .medium)).monospacedDigit()
+                        Image(systemName: "chevron.down").font(.ui(11, .bold))
+                    }
+                    .foregroundStyle(Farbe.tinte).fixedSize().padding(.horizontal, 10).frame(height: 28)
+                    .background(.white.opacity(0.75), in: RoundedRectangle(cornerRadius: 8)).contentShape(Rectangle().inset(by: -8))
+                }
+                .accessibilityHint("Zeigt alle Schritte")
+                .popover(isPresented: $offen, arrowEdge: .top) {
+                    SchrittListe(lektion: stelle.lektion, aktuell: stelle.nr) { k in
+                        offen = false
+                        if k != stelle.nr { stelle.springen(k) }
+                    }
+                    .frame(width: 440).presentationBackground(Farbe.papier)
+                }
+                Text(zusatz).font(.ui(15)).foregroundStyle(Farbe.tinteLeise).lineLimit(1).minimumScaleFactor(0.8)
+            }
+        }
+    }
+}
+
+/// Alle Schritte einer Lektion, die erledigten mit Haken.
+struct SchrittListe: View {
+    @EnvironmentObject var bib: Bibliothek
+    let lektion: Lektion
+    var aktuell: Int? = nil
+    var waehlen: (Int) -> Void
+
+    var body: some View {
+        let fertig = bib.erledigt(lektion)
+        VStack(spacing: 0) {
+            ForEach(lektion.schritte.indices, id: \.self) { k in
+                Button { waehlen(k) } label: { zeile(k, fertig: fertig.contains(k)) }.buttonStyle(.plain)
+            }
+        }
+        .padding(.vertical, 6)
+    }
+
+    private func zeile(_ k: Int, fertig: Bool) -> some View {
+        HStack(spacing: 18) {
+            Text("\(k + 1)").font(.ui(17, .medium)).monospacedDigit().foregroundStyle(Farbe.tinteLeise).frame(width: 28, alignment: .leading)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(lektion.schritte[k].titel).font(.titel(19)).foregroundStyle(Farbe.tinte)
+                Text(beschreibung(lektion.schritte[k])).font(.ui(15)).foregroundStyle(Farbe.tinteLeise)
+            }
+            .lineLimit(1)
+            Spacer(minLength: 0)
+            if fertig { Image(systemName: "checkmark").font(.ui(17, .bold)).foregroundStyle(Farbe.richtig).accessibilityLabel("Erledigt") }
+        }
+        .frame(height: 62)
+        .overlay(alignment: .top) { if k > 0 { Rectangle().fill(Farbe.tinte.opacity(0.12)).frame(height: 1) } }
+        .padding(.horizontal, 24).background(k == aktuell ? Farbe.einband.opacity(0.5) : .clear).contentShape(Rectangle())
+    }
+
+    /// Was in dem Schritt zu tun ist, zum Beispiel "Üben, beide Hände, Takte 1 bis 8".
+    private func beschreibung(_ s: Schritt) -> String {
+        if s.art == "info" { return "Erklärung" }
+        if s.art == "tasten" { return "Tasten finden" }
+        var t = [(s.modus == "vorspielen" ? Modus.vorspielen : .ueben).name]
+        if let song = s.song.flatMap(bib.song) {
+            if song.haende.count > 1 { t.append(s.hand == "R" ? "rechte Hand" : s.hand == "L" ? "linke Hand" : "beide Hände") }
+            if let a = s.von, let b = s.bis, !s.titel.contains("Takte") { t.append("Takte \(song.nummer(a)) bis \(song.nummer(b))") }
+        }
+        if let p = s.tempo, p != 100 { t.append("\(p) % Tempo") }
+        return t.joined(separator: ", ")
     }
 }

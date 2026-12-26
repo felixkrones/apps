@@ -6,7 +6,7 @@ Learn piano on the iPad. You start with real songs from the first lesson, the ap
 
 ## What it does
 
-- **Course:** 22 lessons, from the first notes to longer pieces with both hands and the pedal. Short theory pages in between explain fingering, chord symbols, clefs and more. Start where you stopped, or pick a single step in the tab "Lektionen".
+- **Course:** 22 lessons, from the first notes to longer pieces with both hands and the pedal. Short theory pages in between explain fingering, chord symbols, clefs and more. Start where you stopped, or jump to any step.
 - **53 built-in pieces:** Pop, quiet piano music, classical music, songs and exercises. All are in the public domain or were written for the app.
 - **Three ways to play:** Listen ("Anhören"), practise at your own speed ("Üben"), or play in tempo with a backing band and earn stars ("Im Tempo"). Drag the notes and tap one to start from there.
 - **Pedal:** Shows when to press, change and release the sustain pedal, and checks it if the piano is connected.

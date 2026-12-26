@@ -9,8 +9,7 @@ struct Auftrag {
     var tempo = 100
     var bereich: ClosedRange<Int>? = nil      // Takte
     var titel: String? = nil
-    var lektion: String? = nil                // Nummer und Titel der Lektion, dann steht sie oben
-    var schritt: String? = nil
+    var stelle: Stelle? = nil                 // Lektion und Schritt, dann stehen sie oben
     var ansage: String? = nil                 // wird zu Beginn vorgelesen
     var weiter: String? = nil                 // Beschriftung, wenn es Teil einer Lektion ist
     var pedal: Bool? = nil                    // in Lektionen fest, sonst nach Wunsch
@@ -339,8 +338,6 @@ private struct SpielerInhalt: View {
         })
     }
 
-    private var untertitel: String { auftrag.schritt.map { "\($0): \(auftrag.titel ?? m.score.title)" } ?? m.score.composer }
-
     @ViewBuilder private func kopfzeile(_ schmal: Bool) -> some View {
         if schmal {
             VStack(spacing: 6) {
@@ -357,9 +354,13 @@ private struct SpielerInhalt: View {
         Button { beiEnde(false) } label: {
             Image(systemName: "xmark").font(.ui(20, .semibold)).foregroundStyle(Farbe.tinte).frame(width: 52, height: 52)
         }.accessibilityLabel("Schließen")
-        VStack(alignment: .leading, spacing: 1) {
-            Text(auftrag.lektion ?? m.score.title).font(.titel(22)).foregroundStyle(Farbe.tinte).lineLimit(1).minimumScaleFactor(0.7)
-            if !untertitel.isEmpty { Text(untertitel).font(.ui(15)).foregroundStyle(Farbe.tinteLeise).lineLimit(1).minimumScaleFactor(0.8) }
+        if let s = auftrag.stelle {
+            LektionsTitel(stelle: .init(lektion: s.lektion, nr: s.nr) { m.schliessen(); s.springen($0) }, zusatz: auftrag.titel ?? m.score.title) { if m.phase == .laeuft { m.pause() } }
+        } else {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(m.score.title).font(.titel(22)).foregroundStyle(Farbe.tinte).lineLimit(1).minimumScaleFactor(0.7)
+                if !m.score.composer.isEmpty { Text(m.score.composer).font(.ui(15)).foregroundStyle(Farbe.tinteLeise).lineLimit(1).minimumScaleFactor(0.8) }
+            }
         }
     }
 
