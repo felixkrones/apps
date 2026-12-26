@@ -235,7 +235,7 @@ final class Tests: XCTestCase {
         XCTAssertGreaterThan(bilder, 6)
     }
 
-    // MARK: Sprachsteuerung
+    // MARK: Vorlesen und Sprachsteuerung
 
     func testKnoepfePerSprache() {
         let info = [Sprachknopf.haupt("Verstanden") {}, .init(worte: ["zurück"]) {}]
@@ -434,6 +434,20 @@ final class Tests: XCTestCase {
                 XCTAssertLessThan(weit, 8, "\(s.id): zu weite Griffe")
             }
         }
+    }
+
+    /// Schritte lassen sich in jeder Reihenfolge machen. Fertig ist die Lektion erst, wenn alle erledigt sind.
+    func testSchritteWaehlen() {
+        let u = UserDefaults(suiteName: "schritte")!; u.removePersistentDomain(forName: "schritte")
+        let b = Bibliothek(speicher: u), l = b.alleLektionen[3], n = l.schritte.count
+        XCTAssertEqual(b.startText(l), "Lektion starten")
+        b.schrittFertig(l, n - 1); XCTAssertFalse(b.stand.fertig.contains(l.id)); XCTAssertEqual(b.naechsterSchritt(l), 0)
+        b.schrittFertig(l, 0); XCTAssertEqual(b.startText(l), "Weiter mit Schritt 2 von \(n)")
+        XCTAssertEqual(Bibliothek(speicher: u).erledigt(l), [0, n - 1], "bleibt gespeichert")
+        for k in 1..<(n - 1) { b.schrittFertig(l, k) }
+        XCTAssertTrue(b.stand.fertig.contains(l.id)); XCTAssertEqual(b.naechsterSchritt(l), 0)
+        let alt = b.alleLektionen[4]; b.stand.lektionen[alt.id] = 2          // Stand aus einer älteren Version
+        XCTAssertEqual(b.erledigt(alt), [0, 1]); b.schrittFertig(alt, 2); XCTAssertEqual(b.erledigt(alt), [0, 1, 2])
     }
 
     func testUebersicht() {

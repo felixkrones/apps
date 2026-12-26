@@ -351,13 +351,15 @@ extension Score {
         return s
     }
 
+    static let ohneRhythmus = "Hier zählt nur, dass die Finger sitzen. Der Rhythmus kommt im nächsten Schritt."
+
     /// Alle Einsätze einer Hand der Reihe nach als gleichmäßige Viertel: erst die Finger, dann der Rhythmus.
     func nurToene(_ h: Hand) -> Score {
         let gruppen = Dictionary(grouping: angeschlagen().filter { $0.h == h }, by: \.t).sorted { $0.key < $1.key }.map(\.value)
         let roh = gruppen.enumerated().flatMap { i, g in g.map { var n = $0; n.t = i * Q; n.d = Q; return n } }
         var s = self
         s.id = "uebung"; s.num = 4; s.den = 4; s.pickup = 0; s.sigs = nil; s.pedal = nil; s.chords = []; s.style = "keine"
-        s.tip = "Hier zählt nur, dass die Finger sitzen. Der Rhythmus kommt im nächsten Schritt."
+        s.tip = Self.ohneRhythmus
         s.bars = stride(from: 0, to: gruppen.count, by: 4).map { [$0 * Q, 4 * Q] }
         s.events = Notator.ereignisse(roh, bars: s.bars, hand: h) { s.quinten($0) }
         return s

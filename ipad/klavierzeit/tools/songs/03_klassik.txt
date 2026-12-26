@@ -139,7 +139,7 @@ takt: 3/4
 tempo: 108
 tonart: G
 stil: keine
-klang: Harpsi (F1)
+klang: Harpsi (F1, fünfter Klang)
 tipp: Vorzeichen: Fis.
 R: D5q(5) G4e(1) A4 B4 C5 | D5q(5) G4(1) G4 | E5q(3) C5e(1) D5 E5 F#5 | G5q(5) G4(1) G4 | C5q(4) D5e(5) C5 B4 A4 | B4q(3) C5e(4) B4 A4 G4 | F#4q(2) G4e(1) A4(2) B4(3) G4(1) | A4h.(2) |
 R: D5q(5) G4e(1) A4 B4 C5 | D5q(5) G4(1) G4 | E5q(3) C5e(1) D5 E5 F#5 | G5q(5) G4(1) G4 | C5q(4) D5e(5) C5 B4 A4 | B4q(3) C5e(4) B4 A4 G4 | A4q(2) B4e(3) A4 G4 F#4 | G4h.(1)

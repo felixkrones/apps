@@ -3,8 +3,8 @@ import SwiftUI
 struct Startseite: View {
     enum Reiter: String, CaseIterable { case uebersicht = "Übersicht", kurs = "Lektionen", stuecke = "Stücke", statistik = "Statistik" }
     enum Offen: Identifiable {
-        case lektion(Lektion), stueck(Auftrag)
-        var id: String { switch self { case .lektion(let l): return "l" + l.id; case .stueck(let a): return "s" + a.score.id } }
+        case lektion(Lektion, auswahl: Bool), stueck(Auftrag)
+        var id: String { switch self { case .lektion(let l, _): return "l" + l.id; case .stueck(let a): return "s" + a.score.id } }
     }
     @EnvironmentObject var bib: Bibliothek
     @EnvironmentObject var studio: Studio
@@ -21,22 +21,22 @@ struct Startseite: View {
         VStack(spacing: 0) {
             ViewThatFits(in: .horizontal) { kopf(mitName: true); kopf(mitName: false) }
             switch reiter {
-            case .uebersicht: UebersichtSeite(lektion: { offen = .lektion($0) }, stueck: spielen, wechseln: { reiter = $0 })
-            case .kurs: KursSeite(oeffnen: { offen = .lektion($0) }, training: { offen = .stueck($0) })
+            case .uebersicht: UebersichtSeite(lektion: { offen = .lektion($0, auswahl: false) }, stueck: spielen, wechseln: { reiter = $0 })
+            case .kurs: KursSeite(oeffnen: { offen = .lektion($0, auswahl: true) }, training: { offen = .stueck($0) })
             case .stuecke: StueckeSeite(oeffnen: spielen, importieren: importieren)
             case .statistik: StatistikSeite(stueck: spielen)
             }
         }
         .background(Farbe.einband.ignoresSafeArea())
-        .overlay { if werSpielt { ProfilWahl { withAnimation(.easeOut(duration: 0.2)) { werSpielt = false } } } }
+        .overlay { if werSpielt && bib.profile.count > 1 { ProfilWahl(verwalten: { profile = true }) { withAnimation(.easeOut(duration: 0.2)) { werSpielt = false } } } }
         .fullScreenCover(item: $offen) { o in
             switch o {
-            case .lektion(let l): Lektionen(lektion: l) { offen = nil }
+            case .lektion(let l, let auswahl): Lektionen(lektion: l, auswahl: auswahl) { offen = nil }
             case .stueck(let a): Spieler(auftrag: a) { _ in offen = nil }
             }
         }
         .sheet(isPresented: $einstellungen) { Einstellungen().presentationSizing(.page) }
-        .sheet(isPresented: $profile) { Profile().presentationSizing(.page) }
+        .sheet(isPresented: $profile) { Profile(angelegt: { werSpielt = false }).presentationSizing(.page) }
         .sheet(item: $band) { b in StimmenWahl(datei: b) { i in band = nil; uebernehmen(b.daten, b.name, i) }.presentationSizing(.page) }
         .alert("Import nicht möglich", isPresented: Binding(get: { fehler != nil }, set: { if !$0 { fehler = nil } })) { Button("OK") {} } message: { Text(fehler ?? "") }
         .onOpenURL { importieren($0) }
@@ -115,7 +115,7 @@ struct Startseite: View {
         case "einstellungen": einstellungen = true
         case "profile": profile = true
         case "import": importieren(URL(fileURLWithPath: t[1]))
-        case "lektion": offen = bib.alleLektionen.first { $0.id == t[1] }.map { .lektion($0) }
+        case "lektion", "auswahl": offen = bib.alleLektionen.first { $0.id == t[1] }.map { .lektion($0, auswahl: t[0] == "auswahl") }
         case "song":
             if let s = bib.song(t[1]) {
                 offen = .stueck(Auftrag(score: s, modus: t.count > 2 ? Modus(rawValue: t[2]) ?? .ueben : .ueben, hand: t.count > 3 ? HandWahl(rawValue: t[3])! : .beide, noten: t.count > 2 && t[2] == "noten"))

@@ -38,7 +38,7 @@ struct KursSeite: View {
     }
 
     private func karte(_ l: Lektion) -> some View {
-        let fertig = bib.stand.fertig.contains(l.id), n = bib.stand.lektionen[l.id] ?? 0, dran = bib.naechste?.id == l.id && !fertig
+        let fertig = bib.stand.fertig.contains(l.id), n = bib.erledigt(l).count, dran = bib.naechste?.id == l.id && !fertig
         return Button { oeffnen(l) } label: {
             Blatt {
                 VStack(alignment: .leading, spacing: 6) {

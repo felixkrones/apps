@@ -6,7 +6,8 @@ final class Bibliothek: ObservableObject {
     struct Stand: Codable { var sterne = 0; var beste = 0.0; var gespielt = 0; var zuletzt: Date? = nil }
     struct Fortschritt: Codable {
         var songs: [String: Stand] = [:]
-        var lektionen: [String: Int] = [:]      // erledigte Schritte
+        var lektionen: [String: Int] = [:]      // Anzahl erledigter Schritte, nur noch für alte Stände
+        var schritte: [String: Set<Int>]?       // erledigte Schritte
         var fertig: Set<String> = []
         var minuten: [String: Double] = [:]     // Tag: Sekunden
         var start: String?                      // erste Lektion nach der Einstufung, nil = ganz vorn
@@ -180,9 +181,20 @@ final class Bibliothek: ObservableObject {
     }
     /// Beginnt mit dem Kapitel, das zum Können passt. Die Lektionen davor bleiben offen.
     func einstufen(_ kapitel: Int) { stand.start = kapitel > 0 ? kurs[kapitel].lektionen.first?.id : nil }
+    func erledigt(_ l: Lektion) -> Set<Int> {
+        stand.fertig.contains(l.id) ? Set(l.schritte.indices) : stand.schritte?[l.id] ?? Set(0..<min(l.schritte.count, stand.lektionen[l.id] ?? 0))
+    }
+    /// Der erste offene Schritt, bei einer fertigen Lektion wieder der erste.
+    func naechsterSchritt(_ l: Lektion) -> Int { let e = erledigt(l); return l.schritte.indices.first { !e.contains($0) } ?? 0 }
+    /// Beschriftung des Startknopfs, überall gleich.
+    func startText(_ l: Lektion) -> String {
+        let n = naechsterSchritt(l)
+        return n > 0 ? "Weiter mit Schritt \(n + 1) von \(l.schritte.count)" : "Lektion starten"
+    }
     func schrittFertig(_ l: Lektion, _ i: Int) {
-        stand.lektionen[l.id] = max(stand.lektionen[l.id] ?? 0, i + 1)
-        if i + 1 >= l.schritte.count { stand.fertig.insert(l.id) }
+        let e = erledigt(l).union([i])
+        stand.schritte = (stand.schritte ?? [:]).merging([l.id: e]) { $1 }
+        if e.count == l.schritte.count { stand.fertig.insert(l.id) }
     }
     /// Bild der Lektion: das Stück, das am Ende vorgespielt wird.
     func leitstueck(_ l: Lektion) -> Score? { (l.schritte.last { $0.modus == "vorspielen" } ?? l.schritte.last { $0.art == "spiel" })?.song.flatMap(song) }

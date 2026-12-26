@@ -19,14 +19,13 @@ struct UebersichtSeite: View {
     }
 
     private func naechsterSchritt(_ l: Lektion) -> some View {
-        let n = bib.stand.lektionen[l.id] ?? 0, mitten = n > 0 && n < l.schritte.count
-        return Button { lektion(l) } label: {
+        Button { lektion(l) } label: {
             Blatt {
                 HStack(spacing: 28) {
                     VStack(alignment: .leading, spacing: 6) {
                         Text("Lektion \(l.nummer)").font(.ui(18)).foregroundStyle(Farbe.tinteLeise)
                         Text(l.titel).font(.titel(34, .bold)).foregroundStyle(Farbe.tinte).fixedSize(horizontal: false, vertical: true)
-                        Label(mitten ? "Weiter mit Schritt \(n + 1) von \(l.schritte.count)" : "Lektion starten", systemImage: "play.fill")
+                        Label(bib.startText(l), systemImage: "play.fill")
                             .font(.ui(20, .semibold)).foregroundStyle(.white).padding(.horizontal, 24).frame(height: 58)
                             .background(Farbe.tinte, in: RoundedRectangle(cornerRadius: 12)).padding(.top, 14)
                     }

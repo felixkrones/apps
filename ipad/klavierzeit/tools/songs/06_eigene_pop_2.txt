@@ -9,7 +9,7 @@ takt: 4/4
 tempo: 96
 tonart: Am
 stil: pop
-klang: E-Piano (F2)
+klang: E-Piano 1 (F2)
 tipp: Rechte Hand auf C bis G. Links ein Ton pro Takt.
 A = E4q(3) E4 D4 C4(1) | E4h G4(5) | D4q(2) D4 E4 D4 | C4w(1) |
 R: {A} E4q E4 D4 C4 | G4h(5) E4 | D4q E4 D4h | F4h(4) C4 |
@@ -26,7 +26,7 @@ takt: 4/4
 tempo: 80
 tonart: C
 stil: ballade
-klang: E-Piano (F2)
+klang: E-Piano 1 (F2)
 tipp: Ein Griff (1, 3, 5) rutscht Stufe für Stufe nach unten.
 R: rq [A4(1) C5(3) E5(5)]h. | rq [G4(1) B4(3) D5(5)]h. | rq [F4(1) A4(3) C5(5)]h. | rq [E4(1) G4(3) B4(5)]h. |
 R: rq [A4 C5 E5]q [A4 C5 E5] [A4 C5 E5] | rq [G4 B4 D5]q [G4 B4 D5] [G4 B4 D5] | rq [F4 A4 C5]q [F4 A4 C5] [F4 A4 C5] | rq [E4 G4 B4]q [E4 G4 B4] [E4 G4 B4] |

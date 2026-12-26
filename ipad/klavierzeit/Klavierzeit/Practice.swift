@@ -31,6 +31,10 @@ struct Ergebnis: Equatable {
         guard gesamt > 0 else { return 0 }
         return max(0, min(1, (Double(richtig + pedalRichtig) - 0.25 * Double(falsch)) / Double(gesamt + pedalGesamt)))
     }
+    var ueberschrift: String {
+        if modus == .ueben { return falsch == 0 && mitHilfe == 0 && pedalRichtig == pedalGesamt ? "Fehlerfrei durchgespielt" : "Durchgespielt" }
+        return ["Noch etwas üben", "Das sitzt schon halb", "Richtig gut", "Ausgezeichnet"][sterne]
+    }
     /// Drei Sterne nur, wenn alles stimmt: jeder Ton getroffen, keine falsche Taste, jeder Pedalwechsel.
     var sterne: Int {
         guard modus == .vorspielen else { return 0 }

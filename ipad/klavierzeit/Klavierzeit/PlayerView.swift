@@ -11,6 +11,7 @@ struct Auftrag {
     var titel: String? = nil
     var lektion: String? = nil                // Nummer und Titel der Lektion, dann steht sie oben
     var schritt: String? = nil
+    var ansage: String? = nil                 // wird zu Beginn vorgelesen
     var weiter: String? = nil                 // Beschriftung, wenn es Teil einer Lektion ist
     var pedal: Bool? = nil                    // in Lektionen fest, sonst nach Wunsch
 }
@@ -251,7 +252,7 @@ private struct SpielerInhalt: View {
         .onChange(of: szene) { _, p in if p != .active && m.phase == .laeuft { m.pause() } }
         .onChange(of: studio.pedal) { m.einrichten() }
         .onChange(of: m.phase, initial: true) { ansagen() }
-        .onChange(of: studio.vorlesen) { ansagen() }
+        .onChange(of: studio.vorlesen) { _, an in if an, m.phase == .bereit, let t = auftrag.ansage { studio.vorleser.lesen(t) } }
         #if DEBUG
         .onChange(of: m.phase) { _, p in
             if case .ergebnis = p, auftrag.weiter != nil, UserDefaults.standard.string(forKey: "bot") != nil {
@@ -317,12 +318,12 @@ private struct SpielerInhalt: View {
         guard let weiter = auftrag.weiter else { return }
         func lesen(_ t: String) { if studio.vorlesen { studio.vorleser.lesen(t) } }
         switch m.phase {
-        case .laden: lesen("\(m.modus.name): \(auftrag.titel ?? m.score.title). \(m.score.tip)")
+        case .laden: lesen(auftrag.ansage ?? "")
         case .bereit: studio.sprache.setzen([.init(worte: ["start", "starten", "los"]) { m.los() }])
         case .laeuft: studio.sprache.setzen([])
         case .pause: studio.sprache.setzen([.init(worte: ["weiter", "start"]) { m.los() }, .init(worte: ["von vorn", "von vorne"]) { m.vonVorn() }])
         case .ergebnis(let e):
-            lesen(ueberschrift(e) + ". " + zahlen(e))
+            lesen(e.ueberschrift)
             studio.sprache.setzen([.haupt(weiter) { beiEnde(true) }, .init(worte: ["nochmal", "noch einmal", "noch mal"]) { m.nochmal() }]
                 + (uebenswert.map { s in [.init(worte: ["üben", "takte"]) { m.modus = .ueben; m.bereich = s }] } ?? []))
         }
@@ -442,7 +443,7 @@ private struct SpielerInhalt: View {
                 Farbe.einband.opacity(0.92)
                 VStack(spacing: 14) {
                     if e.modus == .vorspielen { Sterne(n: e.sterne, groesse: 54).padding(.bottom, 4) }
-                    Text(ueberschrift(e)).font(.titel(38)).foregroundStyle(Farbe.tinte)
+                    Text(e.ueberschrift).font(.titel(38)).foregroundStyle(Farbe.tinte)
                     Text(zahlen(e)).font(.ui(20)).foregroundStyle(Farbe.tinteLeise).multilineTextAlignment(.center)
                     HStack(spacing: 12) {
                         if let s = uebenswert {
@@ -462,11 +463,6 @@ private struct SpielerInhalt: View {
     }
 
     private var uebenswert: ClosedRange<Int>? { m.schwaechster.flatMap { $0 == m.bereich ? nil : $0 } }
-
-    private func ueberschrift(_ e: Ergebnis) -> String {
-        if e.modus == .ueben { return e.falsch == 0 && e.mitHilfe == 0 && e.pedalRichtig == e.pedalGesamt ? "Fehlerfrei durchgespielt" : "Durchgespielt" }
-        return ["Noch etwas üben", "Das sitzt schon halb", "Richtig gut", "Ausgezeichnet"][e.sterne]
-    }
 
     private func zahlen(_ e: Ergebnis) -> String {
         var t = "\(e.richtig) von \(e.gesamt) Tönen getroffen"

@@ -3,6 +3,7 @@ import SwiftUI
 /// Profile anlegen, wechseln, umbenennen, zurücksetzen und löschen.
 struct Profile: View {
     @EnvironmentObject var bib: Bibliothek
+    var angelegt: () -> Void = {}
     @Environment(\.dismiss) private var zu
     private enum Eingabe: Equatable { case neu, umbenennen(String) }
     private enum Frage: Equatable { case zuruecksetzen(Bibliothek.Profil), loeschen(Bibliothek.Profil) }
@@ -21,7 +22,7 @@ struct Profile: View {
             }
             .navigationTitle("Profile").navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Fertig") { zu() } } }
-            .navigationDestination(isPresented: $einstufen) { Einstufung { bib.einstufen($0); zu() } }
+            .navigationDestination(isPresented: $einstufen) { Einstufung { bib.einstufen($0); angelegt(); zu() } }
         }
         .tint(Farbe.tinte)
         .alert(eingabe == .neu ? "Neues Profil" : "Profil umbenennen", isPresented: offen($eingabe), presenting: eingabe) { e in
@@ -114,6 +115,7 @@ struct Einstufung: View {
 /// Beim Start mit mehreren Profilen: Wer sitzt am Klavier?
 struct ProfilWahl: View {
     @EnvironmentObject var bib: Bibliothek
+    var verwalten: () -> Void
     var gewaehlt: () -> Void
 
     var body: some View {
@@ -131,6 +133,7 @@ struct ProfilWahl: View {
                     .buttonStyle(.plain).accessibilityLabel(p.name)
                 }
             }
+            Button(action: verwalten) { Label("Profile verwalten", systemImage: "person.2") }.buttonStyle(Nebenknopf())
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity).background(Farbe.einband.ignoresSafeArea())
     }
