@@ -19,7 +19,7 @@ What it does:
 
 ## Requirements for building
 
-- Node.js 20 or newer (`node --version`).
+- Node.js 22 or newer (`node --version`).
 - Xcode command line tools (`xcode-select --install`), needed by electron-builder for ad-hoc code signing and to compile the small Swift helper for background removal (`swiftc`).
 
 ## Build
