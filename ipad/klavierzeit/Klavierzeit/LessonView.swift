@@ -218,7 +218,7 @@ struct LektionsTitel: View {
     }
 }
 
-/// Alle Schritte einer Lektion, die erledigten mit Haken.
+/// Alle Schritte einer Lektion, die erledigten mit Haken. Buch: lesen, Tasten: spielen.
 struct SchrittListe: View {
     @EnvironmentObject var bib: Bibliothek
     let lektion: Lektion
@@ -237,7 +237,8 @@ struct SchrittListe: View {
 
     private func zeile(_ k: Int, fertig: Bool) -> some View {
         HStack(spacing: 18) {
-            Text("\(k + 1)").font(.ui(17, .medium)).monospacedDigit().foregroundStyle(Farbe.tinteLeise).frame(width: 28, alignment: .leading)
+            Text("\(k + 1)").font(.ui(17, .medium)).monospacedDigit().foregroundStyle(Farbe.tinteLeise).frame(width: 16, alignment: .leading)
+            Image(systemName: lektion.schritte[k].art == "info" ? "book" : "pianokeys").font(.ui(21)).foregroundStyle(Farbe.tinte).frame(width: 32).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 1) {
                 Text(lektion.schritte[k].titel).font(.titel(19)).foregroundStyle(Farbe.tinte)
                 Text(beschreibung(lektion.schritte[k])).font(.ui(15)).foregroundStyle(Farbe.tinteLeise)
