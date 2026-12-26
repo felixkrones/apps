@@ -44,6 +44,8 @@ struct Einstellungen: View {
         Section {
             Toggle("Über das Mikrofon mithören, wenn kein Klavier verbunden ist", isOn: $studio.mikrofonWunsch)
         } footer: { Text("Bei Akkorden und Hintergrundgeräuschen ungenauer. Die Begleitung läuft dabei nur über Kopfhörer.") }
-        Section { } footer: { Text("Notenschrift: Bravura (SIL Open Font License). Klänge: GeneralUser GS von S. Christian Collins.") }
+        Section {
+            LabeledContent("Version", value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")
+        }
     }
 }
