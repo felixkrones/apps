@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Assessment Trainer Offizier</title>
+<meta name="description" content="Kostenloser Übungstrainer für das Auswahlverfahren für Offiziere: Computertest, Fragebogen, Sehtest, Gruppe, Kurzvortrag und Interview.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--feld:light-dark(#00426b,#00263d);--aufFeld:#fff;--karte:light-dark(#fff,#12191e);--ink:light-dark(#14212a,#eaf0f3);--ink2:light-dark(#4b5b65,#a9b7be);--linie:light-dark(#cdd6da,#35424a);--stempel:light-dark(#00426b,#8fc3e8);--aufst:light-dark(#fff,#04202f);--falsch:light-dark(#b3261e,#ff8a7a);--ton:light-dark(#edf1f3,#1d272e);--fig:var(--ink);--fig2:light-dark(#a3b2b9,#6d7f88);--w1:light-dark(#fff,#1d272e);--w2:light-dark(#e3e9ec,#2a363e);--w3:light-dark(#c3ced3,#3a4850)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--feld);color:var(--ink);font:16px/1.55 Barlow,"DIN Alternate",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,.din{font-family:"Barlow Condensed","DIN Condensed","Arial Narrow",sans-serif;line-height:1.08;margin:0;font-weight:600;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:clamp(28px,4vw,38px)}h3{font-size:22px}
+p{margin:0}a{color:var(--stempel)}
+button,.btn{font:600 16px/1.2 Barlow,Arial,sans-serif;min-height:44px;padding:10px 18px;border-radius:4px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button.haupt,.btn.haupt{background:var(--stempel);border-color:var(--stempel);color:var(--aufst)}
+button:hover:not(:disabled),.btn:hover{outline:2px solid var(--stempel);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}:focus-visible{outline:3px solid var(--stempel);outline-offset:2px}
+textarea,input,select{font:16px/1.5 Barlow,Arial,sans-serif;color:var(--ink);background:var(--ton);border:1.5px solid var(--linie);border-radius:4px;padding:10px 12px;width:100%}
+textarea{min-height:96px;resize:vertical}label{font-weight:600;display:block}
+.scroll{overflow-x:auto}.klein{font-size:14px;color:var(--ink2)}
+.reiheBtn{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{padding:18px max(4vw,16px) 0;max-width:1080px;margin:auto}
+.kopf{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.kopf a{color:var(--aufFeld);text-decoration:none}.tage{font:600 20px/1.1 "Barlow Condensed",sans-serif}
+nav{display:flex;gap:4px;overflow-x:auto;margin-top:14px;scrollbar-width:none}
+nav a{flex:none;font:600 17px/1 "Barlow Condensed",sans-serif;color:var(--aufFeld);text-decoration:none;padding:14px 12px 12px;border-radius:6px 6px 0 0}
+nav a[aria-current]{background:var(--karte);color:var(--ink)}
+main{background:var(--karte);max-width:1080px;margin:0 auto 40px;padding:clamp(20px,3.6vw,44px) max(3.6vw,16px);min-height:70vh}
+@media(min-width:1140px){main{padding-inline:44px}}
+#probe{background:#a3b2b9;color:#0b1a24;padding:10px max(3.6vw,16px);max-width:1080px;margin:auto;display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}#probe button{border-color:currentColor;color:inherit;min-height:44px}#probe[hidden]{display:none}
+.stapel{display:grid;gap:18px;align-content:start}.stapel>*{min-width:0}
+</style>
+<header>
+  <div class="kopf"><h1><a href="#start">Assessment Trainer</a></h1></div>
+  <nav id="nav" aria-label="Stationen">
+    <a href="#start">Laufzettel</a><a href="#fragebogen">Fragebogen</a><a href="#computertest">Computertest</a><a href="#sehtest">Sehtest</a><a href="#gruppe">Gruppe</a><a href="#vortrag">Kurzvortrag</a><a href="#interview">Interview</a><span class="tr" aria-hidden="true"></span><a href="#auswertung">Auswertung</a>
+  </nav>
+</header>
+<div id="probe" hidden></div>
+<style>
+.lz{border-top:3px solid var(--ink)}.lz h3{padding:14px 0 6px;border-bottom:1.5px solid var(--ink)}
+.lz .z{display:grid;grid-template-columns:82px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--linie);color:inherit;text-decoration:none;min-height:64px}
+.lz a.z:hover{background:var(--ton)}.lz .z b{font:600 21px/1.15 "Barlow Condensed",sans-serif;display:block}
+.lz .aus{color:var(--ink2)}.lz .offen{justify-self:end;font:600 16px/1 "Barlow Condensed",sans-serif;color:var(--stempel)}
+.heute{background:var(--ton);padding:18px clamp(14px,2.4vw,24px);display:grid;gap:12px}.heute ol{margin:0;padding-left:22px;display:grid;gap:6px}
+.balken{display:grid;gap:8px}.balken div{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) 96px;gap:12px;align-items:center}.balken i{height:16px;background:var(--ton);display:block}.balken i u{display:block;height:100%;background:var(--stempel)}.balken span:last-child{text-align:right;font-size:14px;color:var(--ink2)}
+.wahl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px}
+.wahl button{display:grid;text-align:left;justify-items:start;justify-content:stretch;align-content:start;gap:3px;border-width:1.5px;padding:14px}.wahl button b{font:600 21px/1.1 "Barlow Condensed",sans-serif}.wahl button span{font-weight:400;font-size:14px;color:var(--ink2);line-height:1.4}
+.wahl button[aria-pressed=true]{background:var(--ton);border-color:var(--stempel);box-shadow:inset 0 0 0 1.5px var(--stempel)}
+.qk{display:flex;justify-content:space-between;gap:12px;align-items:center;font-weight:600}.uhrw{font:600 26px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}.uhrw.eng{color:var(--falsch)}
+.fort{height:6px;background:var(--ton)}.fort i{display:block;height:100%;background:var(--stempel)}
+.frage{font:600 clamp(22px,3vw,28px)/1.2 "Barlow Condensed",sans-serif;max-width:32em}
+.reihe{display:flex;flex-wrap:wrap;gap:8px}.reihe b{font:600 26px/1 "Barlow Condensed",sans-serif;padding:13px 14px;background:var(--ton);min-width:54px;text-align:center}.reihe .leer{background:transparent;outline:2px dashed var(--stempel);outline-offset:-2px;color:var(--stempel)}
+.matrix{display:grid;grid-template-columns:repeat(3,min(25vw,92px));gap:4px;background:var(--ink);padding:4px;width:max-content}.matrix i{background:var(--karte);display:grid;place-items:center;aspect-ratio:1}.matrix svg{width:82%;height:auto}.matrix .leer{font:600 34px/1 "Barlow Condensed",sans-serif;color:var(--stempel)}
+.aussagen{display:grid;gap:8px}.aussagen p{background:var(--ton);padding:12px 16px;font-size:18px;font-weight:500}.einzel{padding:4px 0}.einzel svg{max-width:100%;height:auto}
+.tab{border-collapse:collapse;font-variant-numeric:tabular-nums}.tab th,.tab td{padding:8px 12px;border-bottom:1px solid var(--linie);text-align:left;vertical-align:top}.tab thead th{border-bottom:2px solid var(--ink)}.frageTab td{text-align:right}
+.opt{display:grid;gap:8px}.opt button{justify-content:flex-start;text-align:left;font-weight:500;border-width:1.5px;padding:12px 14px;line-height:1.35}.opt button::before{content:attr(data-k);font:600 18px/1 "Barlow Condensed",sans-serif;color:var(--stempel);flex:none;width:18px}
+.opt.bild{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}.opt.bild button{justify-content:center;padding:8px}
+.opt .ja{border-color:var(--stempel);background:var(--stempel);color:var(--aufst);opacity:1}.opt .ja::before{color:inherit}.opt.bild .ja{background:transparent;color:inherit;box-shadow:inset 0 0 0 3px var(--stempel)}.opt.bild .ja::before{color:var(--stempel)}.opt .nein{border-color:var(--falsch);opacity:1;box-shadow:inset 0 0 0 2px var(--falsch)}
+.erg{border-top:3px solid var(--stempel);padding-top:12px;display:grid;gap:8px}.erg.x{border-color:var(--falsch)}.erg strong{font:600 22px/1.1 "Barlow Condensed",sans-serif}
+.gross{font:700 clamp(44px,9vw,76px)/.95 "Barlow Condensed",sans-serif;color:var(--stempel)}
+.zahlen{display:flex;gap:28px 40px;flex-wrap:wrap}.zahlen div b{display:block;font:600 34px/1 "Barlow Condensed",sans-serif}
+details{border-bottom:1px solid var(--linie);padding:10px 0}summary{cursor:pointer;font-weight:600;min-height:32px}details>*+*,details>.ol{margin-top:8px}details>details:last-child{border-bottom:0;padding-bottom:0}
+.chat{display:grid;gap:10px;max-height:52vh;overflow-y:auto;padding:4px 2px}.chat div{background:var(--ton);padding:10px 14px;max-width:86%;justify-self:start;white-space:pre-wrap;overflow-wrap:anywhere}.chat div b{display:block;font:600 17px/1.2 "Barlow Condensed",sans-serif;color:var(--stempel)}.chat .ich{justify-self:end;background:var(--stempel);color:var(--aufst)}.chat .ich b{color:inherit}
+.d2{display:flex;flex-wrap:wrap;gap:4px}.d2 button{border:1.5px solid var(--linie);min-height:58px;width:44px;padding:2px;display:grid;gap:0;justify-items:center;font:600 24px/1 "Barlow Condensed",sans-serif}.d2 button i{font-style:normal;font-size:14px;line-height:12px;height:12px;letter-spacing:2px}.d2 button.an{background:var(--stempel);color:var(--aufst);border-color:var(--stempel)}
+.signal{height:220px;display:grid;place-items:center;background:var(--ton)}
+.karte{background:var(--ton);padding:clamp(20px,4vw,40px);min-height:200px;display:grid;gap:14px;align-content:center;cursor:pointer;width:100%;border:0;text-align:left;justify-content:start}.karte b{font:600 clamp(26px,4vw,36px)/1.1 "Barlow Condensed",sans-serif}.karte span{font-weight:400;font-size:18px;line-height:1.5;max-width:60ch}
+.skala{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.skala button{padding:8px 4px;font-size:14px;font-weight:500;border-width:1.5px}
+.noten{display:grid;gap:12px}.noten>div{display:grid;gap:4px}.noten i{display:flex;gap:4px}.noten i u{width:28px;height:10px;background:var(--linie)}.noten i u.v{background:var(--stempel)}
+.zwei{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px 32px}
+@media(max-width:560px){.balken div{grid-template-columns:minmax(0,104px) minmax(0,1fr) 74px}.skala button{font-size:13px}}
+@media(max-width:560px){.tab th,.tab td{padding:7px 6px;font-size:14px}}
+.hin{background:var(--ton);padding:12px 16px}
+.lz .uhr{font:600 18px/1.1 "Barlow Condensed",sans-serif}@media(max-width:560px){.lz .z{grid-template-columns:66px minmax(0,1fr) auto;gap:8px}.lz .uhr{font-size:17px}}
+.strich{border-top:3px solid var(--ink);padding-top:16px;gap:10px;margin-top:14px}
+@media(min-width:600px) and (max-width:900px){nav{gap:2px}nav a{font-size:16px;padding-inline:8px}nav .tr{margin:0 4px}}
+nav .tr{flex:none;width:2px;height:22px;background:var(--aufFeld);opacity:.6;align-self:center;margin:0 6px}
+.wahl.eng{grid-template-columns:repeat(auto-fill,minmax(min(46%,200px),1fr))}.wahl.eng button{padding:12px}.wahl.eng button b{font-size:19px;max-width:100%;hyphens:auto;overflow-wrap:anywhere}.wahl.eng button span{font-size:14px;line-height:1.3}
+.wahl a.kt{display:grid;align-content:start;gap:3px;border:1.5px solid var(--ink);border-radius:4px;padding:14px;color:inherit;text-decoration:none}.wahl a.kt b{font:600 21px/1.1 "Barlow Condensed",sans-serif}.wahl a.kt span{font-size:14px;color:var(--ink2);line-height:1.4}.wahl a.kt:hover{outline:2px solid var(--stempel);outline-offset:2px}
+.tagg{font-weight:600;color:var(--ink)!important}.fuenf{grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr))}
+.wahl button .stand{color:var(--stempel);font-weight:600}.wahl button .anz,.wahl a.kt .anz{color:var(--ink);font-weight:600;margin-top:2px}.zk{justify-self:start;font-weight:600;padding:6px 0}.ol{margin:0;padding-left:22px;display:grid;gap:6px}
+.zweier{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}.zweier button{padding:18px}.zweier button b{font-size:24px}.zweier button .stand{color:var(--stempel);font-weight:600;margin-top:6px}
+.mat{display:inline-grid;gap:6px 18px;padding:8px 14px;border-left:2.5px solid var(--fig);border-right:2.5px solid var(--fig);border-radius:10px;font:600 22px/1.2 "Barlow Condensed",sans-serif;text-align:right}.matz{display:flex;gap:14px;align-items:center}
+.gt{font-weight:600;color:var(--ink2);margin-top:4px}.lk{min-height:44px;padding:8px 12px;border-width:1.5px}
+.fuss{position:sticky;bottom:0;background:var(--karte);padding:10px 0;border-top:1px solid var(--linie);z-index:1}.fuss button{width:100%}@media(min-width:700px){.fuss button{width:auto}}
+.figreihe{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.figreihe i{background:var(--ton);width:76px;height:76px;display:grid;place-items:center}.figreihe svg{width:64px;height:64px}.figreihe b{font-weight:500;color:var(--ink2)}.figreihe .leer{background:transparent;outline:2px dashed var(--stempel);outline-offset:-2px;color:var(--stempel);font:600 30px/1 "Barlow Condensed",sans-serif}
+@media(max-width:560px){.figreihe{gap:5px}.figreihe i{width:52px;height:52px}.figreihe svg{width:46px;height:46px}}
+.matrix.zahl i{font:600 28px/1 "Barlow Condensed",sans-serif;font-style:normal}
+.tab.codes td{font:600 19px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.03em}
+.bdpq{display:flex;flex-wrap:wrap;gap:8px 18px}.bdpq span{font:500 26px/1.2 Barlow,Arial,sans-serif;letter-spacing:6px}
+.paar{display:grid;grid-template-columns:1fr 1fr;gap:10px}.paar button{min-height:76px;font-size:18px;touch-action:manipulation}
+.farb{background:#06202f}.farb b{font:700 56px/1 "Barlow Condensed",sans-serif}
+.bahn{width:100%;height:auto;background:var(--ton);display:block}button.gr{min-height:88px;font-size:22px;touch-action:manipulation}
+.feld{height:min(60vh,420px);background:var(--ton);position:relative;overflow:hidden;touch-action:none;user-select:none}#zi{position:absolute;left:0;top:0;width:64px;height:64px;border-radius:50%;border:4px solid var(--stempel)}#zi.an{background:var(--stempel)}
+.paare{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.paare div{background:var(--ton);padding:8px;display:flex;justify-content:center;gap:8px}
+.gruppen{display:grid;gap:8px}.gruppen div{background:var(--ton);padding:10px 14px}.gruppen b{display:block}
+.themen{display:grid;gap:6px}.thema{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 116px;gap:12px;align-items:center;justify-content:stretch;text-align:left;font-weight:500;border-width:1.5px;border-color:var(--linie);padding:9px 12px}.thema i{height:12px;background:var(--linie);display:block}.thema u{display:block;height:100%;background:var(--stempel)}.thema span:last-child{font-size:14px;color:var(--ink2);text-align:right}.heute .thema{background:var(--karte)}
+div.thema{border:1px solid var(--linie)}details.th{border:1px solid var(--linie);padding:0;background:var(--karte)}details.th>summary{border:0;min-height:0}details.th>div{margin:0;padding:2px 12px 4px}.th>div>:last-child{border-bottom:0}
+.th summary{list-style:none}.th summary::-webkit-details-marker{display:none}.th summary>span:first-child{padding-left:17px;position:relative}.th summary>span:first-child::before{content:"";position:absolute;left:0;top:.75em;margin-top:-5px;border:5px solid transparent;border-left:8px solid;border-right:0}.th[open]>summary>span:first-child::before,.th details[open]>summary>span:first-child::before{transform:rotate(90deg)}
+.lauf{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:baseline;font-weight:500;min-height:0}div.lauf{border-bottom:1px solid var(--linie);padding:10px 0}.lauf>span:last-child{font-size:14px;color:var(--ink2);text-align:right}.lauf>.f:last-child{color:var(--falsch)}
+.heute .wahl button{background:var(--karte)}.schritte .jetzt{font-weight:600;color:var(--stempel)}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:min(100%,320px)}.pad button{min-height:78px;padding:0;border-width:1.5px;touch-action:manipulation}.signal.hell{background:#fff;border:1.5px solid var(--linie);height:150px}
+.lz.tipps{border-top:1.5px solid var(--ink)}.lz.tipps .z{grid-template-columns:104px minmax(0,1fr);align-items:start;min-height:0}@media(max-width:560px){.lz.tipps .z{grid-template-columns:80px minmax(0,1fr)}}
+@media(max-width:560px){.thema{grid-template-columns:minmax(0,1fr) auto;gap:6px 10px}.thema i{grid-row:2;grid-column:1/-1;height:8px}}
+</style>
+<main id="app" class="stapel"><p>Der Laufzettel wird geladen.</p></main>
+<script src="gen.js"></script>
+<script src="bank.js"></script>
+<script src="seh.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

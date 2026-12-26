@@ -1,0 +1,96 @@
+# Eigene Pop-Stücke (für diese App geschrieben, frei von Rechten Dritter).
+
+id: erste-lichter
+titel: Erste Lichter
+komponist: Klavierzeit
+kategorie: Pop
+stufe: 1
+takt: 4/4
+tempo: 84
+tonart: C
+stil: ballade
+tipp: Rechte Hand auf C bis G.
+R: E4q(3) E4 G4h(5) | D4h.(2) rq | C4q(1) C4 E4h | F4h(4) E4 | E4q E4 G4h | G4q(5) F4 D4h | E4h C4 | C4w |
+R: F4q(4) F4 G4 F4 | E4h. C4q | D4q(2) D4 E4 D4 | C4w | F4q F4 G4 F4 | E4h G4 | G4h F4q D4 | C4w
+C: C | G | Am | F | C | G | Am | F | F | C | G | Am | F | C | G | C
+
+id: vier-akkorde
+titel: Vier Akkorde
+komponist: Klavierzeit
+kategorie: Pop
+stufe: 2
+takt: 4/4
+tempo: 80
+tonart: C
+stil: ballade
+tipp: Von Griff zu Griff bewegen sich nur ein oder zwei Finger.
+R: [C4(1) E4(3) G4(5)]w | [B3(1) D4(2) G4(5)]w | [C4(1) E4(2) A4(5)]w | [C4(1) F4(3) A4(5)]w |
+R: [C4 E4 G4]h [C4 E4 G4] | [B3 D4 G4]h [B3 D4 G4] | [C4 E4 A4]h [C4 E4 A4] | [C4 F4 A4]h [C4 F4 A4] |
+R: [C4 E4 G4]q [C4 E4 G4] [C4 E4 G4] [C4 E4 G4] | [B3 D4 G4]q [B3 D4 G4] [B3 D4 G4] [B3 D4 G4] | [C4 E4 A4]q [C4 E4 A4] [C4 E4 A4] [C4 E4 A4] | [C4 F4 A4]q [C4 F4 A4] [C4 F4 A4] [C4 F4 A4] |
+R: [C4 E4 G4]q [C4 E4 G4] [C4 E4 G4] [C4 E4 G4] | [B3 D4 G4]q [B3 D4 G4] [B3 D4 G4] [B3 D4 G4] | [C4 F4 A4]q [C4 F4 A4] [B3 D4 G4] [B3 D4 G4] | [C4 E4 G4]w
+L: C3w(1) | G2w(4) | A2w(3) | F2w(5) | C3w | G2w | A2w | F2w | C3h C3 | G2h G2 | A2h A2 | F2h F2 | C3h C3 | G2h G2 | F2h G2 | C3w
+C: C | G | Am | F | C | G | Am | F | C | G | Am | F | C | G | F G | C
+
+id: nachtzug
+titel: Nachtzug
+komponist: Klavierzeit
+kategorie: Pop
+stufe: 2
+takt: 4/4
+tempo: 76
+tonart: Am
+stil: pop
+tipp: Dieselben Griffe wie in "Vier Akkorde", Ton für Ton.
+A = C4e(1) E4(2) A4(5) E4 C4 E4 A4 E4 | C4e(1) F4(3) A4(5) F4 C4 F4 A4 F4 | C4e(1) E4(3) G4(5) E4 C4 E4 G4 E4 | B3e(1) D4(2) G4(5) D4 B3 D4 G4 D4 |
+B = C4e E4 A4 E4 A4q E4 | C4e F4 A4 F4 A4q F4 | C4e E4 G4 E4 G4q E4 | B3e D4 G4 D4 G4q D4 |
+R: {A} {A} {B} C4e E4 A4 E4 C4 E4 A4 E4 | C4e F4 A4 F4 C4 F4 A4 F4 | B3e D4 G4 D4 B3 D4 G4 D4 | [C4 E4 A4]w
+L: A2w(3) | F2w(5) | C3w(1) | G2w(4) | A2w | F2w | C3w | G2w | A2h A2 | F2h F2 | C3h C3 | G2h G2 | A2w | F2w | G2w | A2w
+C: Am | F | C | G | Am | F | C | G | Am | F | C | G | Am | F | G | Am
+
+id: weite
+titel: Weite
+komponist: Klavierzeit
+kategorie: Pop
+stufe: 2
+takt: 4/4
+tempo: 112
+tonart: C
+stil: hymne
+tipp: Rechter Daumen auf G. Links ein Ton pro Takt.
+R: C5q(4) C5 C5 A4(2) | C5h G4(1) | B4q(3) B4 B4 G4 | A4w(2) | C5q(4) C5 C5 A4 | C5h D5(5) | D5q C5 B4 G4 | A4w |
+R: A4h(2) C5(4) | D5h.(5) B4q(3) | C5q B4 A4h | G4w(1) | A4h C5 | D5h B4 | C5w | C5w |
+R: C5e(4) C5 C5 C5 C5q A4 | C5h G4 | B4e B4 B4 B4 B4q G4 | A4w | A4h C5 | D5h B4 | C5w | C5w
+L: F3w(3) | C3w(5) | G3w(2) | A3w(1) | F3w | C3w | G3w | A3w | F3w | G3w | A3w | C3w | F3w | G3w | C3w | C3w | F3w | C3w | G3w | A3w | F3w | G3w | C3w | C3w
+C: F | C | G | Am | F | C | G | Am | F | G | Am | C | F | G | C | C | F | C | G | Am | F | G | C | C
+
+id: ueber-den-daechern
+titel: Über den Dächern
+komponist: Klavierzeit
+kategorie: Pop
+stufe: 3
+takt: 4/4
+tempo: 74
+tonart: C
+stil: hymne
+tipp: Gleichmäßige Achtel-Akkorde aus lockerem Handgelenk.
+A = [C4(1) E4(2) A4(5)]e [C4 E4 A4] [C4 E4 A4] [C4 E4 A4] [C4 E4 A4] [C4 E4 A4] [C4 E4 A4] [C4 E4 A4] | [C4(1) F4(3) A4(5)]e [C4 F4 A4] [C4 F4 A4] [C4 F4 A4] [C4 F4 A4] [C4 F4 A4] [C4 F4 A4] [C4 F4 A4] | [C4(1) E4(3) G4(5)]e [C4 E4 G4] [C4 E4 G4] [C4 E4 G4] [C4 E4 G4] [C4 E4 G4] [C4 E4 G4] [C4 E4 G4] | [B3(1) D4(2) G4(5)]e [B3 D4 G4] [B3 D4 G4] [B3 D4 G4] [B3 D4 G4] [B3 D4 G4] [B3 D4 G4] [B3 D4 G4] |
+B = E5q.(5) D5e C5q(3) E5 | C5q.(3) A4e C5h | E5q.(5) D5e C5q G4(1) | D5h.(4) rq |
+R: {A} {A} {B} E5q. D5e C5q E5 | F5q.(5) E5e C5h | D5q.(4) C5e D5q B4(2) | C5w(3) | {A} [C4 E4 A4]w
+L: A2h(3) A2 | F2h(5) F2 | C3h(1) C3 | G2h(4) G2 | A2h A2 | F2h F2 | C3h C3 | G2h G2 | A2w | F2w | C3w | G2w | A2w | F2w | G2w | C3w | A2h A2 | F2h F2 | C3h C3 | G2h G2 | A2w
+C: Am | F | C | G | Am | F | C | G | Am | F | C | G | Am | F | G | C | Am | F | C | G | Am
+
+id: regen-am-fenster
+titel: Regen am Fenster
+komponist: Klavierzeit
+kategorie: Ruhig
+stufe: 3
+takt: 4/4
+tempo: 80
+tonart: Am
+stil: ruhig
+tipp: Zuerst die linke Hand allein üben.
+LA = A2e(5) E3(2) A3(1) E3 A2 E3 A3 E3 | F2e(5) C3(2) F3(1) C3 F2 C3 F3 C3 | C3e(5) G3(2) C4(1) G3 C3 G3 C4 G3 | G2e(5) D3(2) G3(1) D3 G2 D3 G3 D3 |
+R: - | - | - | - | E5w(5) | C5w(3) | G4h(1) C5 | D5w(4) | E5h(5) C5q D5 | C5h.(3) A4q | G4h(1) E5(5) | D5w |
+R: A5h(5) E5(2) | F5h(4) C5(1) | E5h.(5) D5q | D5w(4) | E5h C5q D5 | C5h A4 | G4h B4(3) | A4w(2) |
+L: {LA} {LA} {LA} {LA} A2e E3 A3 E3 A2 E3 A3 E3 | F2e C3 F3 C3 F2 C3 F3 C3 | G2e D3 G3 D3 G2 D3 G3 D3 | A2w
+C: Am | F | C | G | Am | F | C | G | Am | F | C | G | Am | F | C | G | Am | F | G | Am

@@ -1,0 +1,82 @@
+{
+  "name": "bildwerkstatt",
+  "productName": "Bildwerkstatt",
+  "version": "0.2.0",
+  "description": "Einfaches Bildbearbeitungsprogramm für den Mac",
+  "main": "main/main.js",
+  "author": "Felix Krones",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "vendor": "node scripts/copy-vendor.js",
+    "native": "node scripts/build-native.js",
+    "build": "npm run native && electron-builder --mac --universal",
+    "build:arm": "npm run native && electron-builder --mac --arm64",
+    "build:intel": "npm run native && electron-builder --mac --x64",
+    "test": "node test/e2e.js"
+  },
+  "devDependencies": {
+    "electron": "^45.2.3",
+    "electron-builder": "^26.18.0",
+    "pdfjs-dist": "^6.5.438"
+  },
+  "build": {
+    "appId": "de.felixkrones.bildwerkstatt",
+    "productName": "Bildwerkstatt",
+    "copyright": "Felix Krones",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main/**/*",
+      "renderer/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      { "from": "native/bin/bgremove", "to": "bgremove" }
+    ],
+    "mac": {
+      "category": "public.app-category.graphics-design",
+      "icon": "build/icon.png",
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "darkModeSupport": false,
+      "extendInfo": {
+        "CFBundleDisplayName": "Bildwerkstatt",
+        "NSDesktopFolderUsageDescription": "Bildwerkstatt braucht Zugriff, um Bilder vom Schreibtisch zu öffnen und dort zu speichern.",
+        "NSDocumentsFolderUsageDescription": "Bildwerkstatt braucht Zugriff, um Bilder aus Dokumente zu öffnen und dort zu speichern.",
+        "NSDownloadsFolderUsageDescription": "Bildwerkstatt braucht Zugriff, um Bilder aus Downloads zu öffnen und dort zu speichern.",
+        "NSRemovableVolumesUsageDescription": "Bildwerkstatt braucht Zugriff, um Bilder von USB-Sticks und Kameras zu öffnen."
+      }
+    },
+    "dmg": {
+      "title": "Bildwerkstatt",
+      "contents": [
+        { "x": 140, "y": 180 },
+        { "x": 400, "y": 180, "type": "link", "path": "/Applications" }
+      ]
+    },
+    "fileAssociations": [
+      {
+        "ext": ["png", "jpg", "jpeg", "gif", "bmp", "webp", "tif", "tiff", "heic", "heif", "svg", "avif"],
+        "name": "Bild",
+        "description": "Bilddatei",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "ext": ["pdf"],
+        "name": "PDF-Dokument",
+        "description": "PDF-Dokument",
+        "role": "Viewer",
+        "rank": "Alternate"
+      }
+    ]
+  }
+}

@@ -1,0 +1,158 @@
+# Traditionelle und gemeinfreie Lieder.
+
+id: jingle-bells
+titel: Jingle Bells
+komponist: James Lord Pierpont
+kategorie: Lieder
+stufe: 1
+takt: 4/4
+tempo: 112
+tonart: C
+stil: pop
+tipp: Der Refrain liegt unter fünf Fingern.
+A = E4q(3) E4 E4h | E4q E4 E4h | E4q G4(5) C4q.(1) D4e | E4w | F4q(4) F4 F4q. F4e |
+R: {A} F4q E4 E4 E4e E4 | E4q D4 D4 E4 | D4h G4 | {A} F4q E4 E4 E4e E4 | G4q(5) G4 F4 D4 | C4w
+L: C3w(5) | C3w | C3w | C3w | F3w(2) | C3w | D3w(4) | G3w(1) | C3w | C3w | C3w | C3w | F3w | C3w | G3w | C3w
+C: C | C | C | C | F | C | D7 | G | C | C | C | C | F | C | G7 | C
+
+id: saints
+titel: When the Saints Go Marching In
+komponist: Traditional
+kategorie: Lieder
+stufe: 1
+takt: 4/4
+tempo: 120
+tonart: C
+stil: pop
+tipp: Fast jede Zeile beginnt nach einer Pause auf der Eins.
+R: rq C4q(1) E4(3) F4(4) | G4w(5) | rq C4q E4 F4 | G4w | rq C4q E4 F4 | G4h(5) E4(3) | C4h(1) E4 | D4w(2) |
+R: rh E4q(3) D4 | C4h.(1) C4q | E4h(3) G4q(5) G4 | G4q F4h. | rh E4q(3) F4(4) | G4h E4 | C4h D4 | C4w
+L: C3w(5) | C3w | C3w | C3w | C3w | C3w | C3w | G3w(1) | G3w | C3w | C3w | F3w(2) | F3w | C3w | C3h G3 | C3w
+C: C | C | C | C | C | C | C | G | G7 | C | C7 | F | F | C | C G | C
+
+id: aura-lee
+titel: Aura Lee
+komponist: George R. Poulton
+kategorie: Lieder
+stufe: 2
+takt: 4/4
+tempo: 76
+tonart: F
+stil: ballade
+tipp: Melodie von "Love Me Tender". Vorzeichen: B.
+A = C4q(1) F4(4) E4(3) F4 | G4q(5) D4(2) G4h(5) | F4q(4) E4(3) D4(2) E4(3) | F4w(4) |
+R: {A} {A} A4q(5) A4 A4h | A4q A4 A4h | A4q(5) G4(4) F4(3) G4(4) | A4w | A4q(4) A4 Bb4(5) A4 | G4q(3) D4(1) G4h(3) | F4q(3) E4(2) D4(1) E4(2) | F4w(3)
+L: F3w(2) | G3w(1) | C3w(5) | F3w(2) | F3w | G3w | C3w | F3w | F3w | A3w(1) | D3w(4) | F3w(2) | F3w | G3w | C3w | F3w
+C: F | G7 | C7 | F | F | G7 | C7 | F | F | A7 | Dm | F7 | F D7 | G7 | C7 | F
+
+id: amazing-grace
+titel: Amazing Grace
+komponist: Traditional
+kategorie: Lieder
+stufe: 2
+takt: 3/4
+tempo: 84
+tonart: F
+stil: walzer
+auftakt: 1
+R: C4q(1) | F4h(2) A4e(4) F4 | A4h(4) G4q(3) | F4h(2) D4q(1) | C4h(1) C4q | F4h(2) A4e(4) F4 | A4h G4q(3) | C5h.~(5) | C5h A4q(3) |
+R: C5q.(5) A4e(3) C5(5) A4(3) | F4h(1) C4q(1) | D4q.(2) F4e(4) F4 D4 | C4h(1) C4q | F4h(2) A4e(4) F4 | A4h G4q(3) | F4h.~(2) | F4h
+L: rq | F3h.(2) | F3h. | Bb2h.(5) | F3h. | F3h. | F3h. | C3h.(5) | C3h. | F3h. | F3h. | Bb2h. | F3h. | F3h. | C3h. | F3h. | F3h
+C: . | F | F | Bb | F | F | F C7 | C | C7 | F | F | Bb | F | F | F C7 | F | F
+
+id: stille-nacht
+titel: Stille Nacht
+komponist: Franz Xaver Gruber
+kategorie: Lieder
+stufe: 2
+takt: 3/4
+tempo: 88
+tonart: C
+stil: walzer
+R: G4q.(2) A4e(3) G4q(2) | E4h.(1) | G4q. A4e G4q | E4h. | D5h(5) D5q | B4h.(3) | C5h(4) C5q | G4h.(1) |
+R: A4h(2) A4q | C5q.(4) B4e A4q | G4q.(2) A4e G4q | E4h.(1) | A4h(2) A4q | C5q.(4) B4e A4q | G4q.(2) A4e G4q | E4h.(1) |
+R: D5h(4) D5q | F5q.(5) D5e(3) B4q(1) | C5h.(2) | E5h.(4) | C5q(5) G4(2) E4(1) | G4q.(4) F4e(3) D4q(1) | C4h.~(1) | C4h.
+L: C3h.(5) | C3h. | C3h. | C3h. | G3h.(1) | G3h. | C3h. | C3h. | F3h.(2) | F3h. | C3h. | C3h. | F3h. | F3h. | C3h. | C3h. | G3h. | G3h. | C3h. | C3h. | C3h. | G3h. | C3h. | C3h.
+C: C | C | C | C | G | G | C | C | F | F | C | C | F | F | C | C | G7 | G7 | C | C | C | G7 | C | C
+
+id: greensleeves
+titel: Greensleeves
+komponist: Traditional
+kategorie: Lieder
+stufe: 2
+takt: 6/8
+tempo: 78
+tonart: Am
+stil: folk
+auftakt: 0.5
+tipp: Einfache Fassung mit geraden Achteln.
+A = C5q(3) D5e(4) E5e(5) F5 E5 | D5q(4) B4e(2) G4(1) A4 B4 | C5q(3) A4e(1) A4 G#4 A4 | B4q(3) G#4e(2) E4q(1) A4e(1) |
+B = G5q.(5) G5e F#5(4) E5(3) | D5q(4) B4e(2) G4(1) A4 B4 |
+R: A4e(1) | {A} C5q(3) D5e E5 F5 E5 | D5q B4e(2) G4 A4 B4 | C5e(4) B4(3) A4(2) G#4(1) F#4 G#4 | A4h.(2) |
+R: {B} C5q(3) A4e(1) A4 G#4 A4 | B4q(3) G#4e(2) E4q.(1) | {B} C5e(4) B4(3) A4(2) G#4(1) F#4 G#4 | A4q.(2) A4q
+L: re | A2h.(5) | G2h. | A2h. | E3h.(1) | A2h. | G2h. | A2q. E3q.(1) | A2h. | C3h.(3) | G2h.(5) | A2h. | E3h.(1) | C3h. | G2h. | A2q. E3 | A2q. A2q
+C: . | Am | G | Am | E | Am | G | Am E | Am | C | G | Am | E | C | G | Am E | Am
+
+id: scarborough
+titel: Scarborough Fair
+komponist: Traditional
+kategorie: Lieder
+stufe: 2
+takt: 3/4
+tempo: 104
+tonart: Dm
+stil: folk
+tipp: Vorzeichen: B. In Takt 7 steht ein H.
+R: D4h(1) D4q | A4h(5) A4q | E4q.(2) F4e(3) E4q(2) | D4h.(1) | rq A4q(2) C5(4) | D5h(5) C5q(4) | A4q(2) B4(3) G4(1) | A4h.(2) | rh D5q(5) |
+R: D5h D5q | C5h(4) A4q(2) | A4q(5) G4(4) F4(3) | E4q(2) C4h(1) | D4h(1) A4q(5) | G4h(4) F4q(3) | E4q(2) D4(1) C4(1) | D4h.~(2) | D4h.
+L: D3h.(4) | D3h. | C3h.(5) | D3h. | F3h.(2) | D3h. | G3h.(1) | D3h. | D3h. | D3h. | F3h. | F3h. | C3h. | D3h. | G3h. | C3h. | D3h. | D3h.
+C: Dm | Dm | C | Dm | F | Dm | G | Dm | Dm | Dm | F | F | C | Dm | G | C | Dm | Dm
+
+id: rising-sun
+titel: House of the Rising Sun
+komponist: Traditional
+kategorie: Lieder
+stufe: 2
+takt: 3/4
+tempo: 116
+tonart: Em
+stil: folk
+auftakt: 1
+tipp: Links wandert der Bass Takt für Takt.
+R: B3q(1) | E4h(1) F#4q(2) | G4h(3) A4q(4) | B4h(5) G4q(3) | E4h(1) B4q(5) | E5h(5) B4q(2) | D5h(4) B4e(2) A4(1) | B4h.~(2) | B4h B4q |
+R: E5h(5) D5q(4) | B4h(2) A4q(1) | B4e(5) B4q. E4q(1) | G4h(3) E4q(1) | G4h(3) G4q | F#4h(2) D#4q(1) | E4h.~(1) | E4h
+L: rq | E3h.(3) | G3h.(1) | A2h.(5) | C3h.(4) | E3h. | G3h. | B2h.(5) | B2h. | E3h. | G3h. | A2h. | C3h. | E3h. | B2h. | E3h. | E3h
+C: . | Em | G | A | C | Em | G | B7 | B7 | Em | G | A | C | Em | B7 | Em | Em
+
+id: auld-lang-syne
+titel: Auld Lang Syne
+komponist: Traditional
+kategorie: Lieder
+stufe: 2
+takt: 4/4
+tempo: 92
+tonart: F
+stil: ballade
+auftakt: 1
+tipp: Deutsch: "Nehmt Abschied, Brüder".
+E = G4q.(2) F4e(1) G4q(2) A4(3) | F4q.(3) D4e(1) D4q C4(1) |
+R: C4q(1) | F4q.(2) F4e F4q A4(4) | G4q.(3) F4e(2) G4q(3) A4(4) | F4q.(2) F4e A4q(3) C5(5) | D5h.(5) D5q |
+R: C5q.(4) A4e(2) A4q F4(1) | {E} F4h.(2) D5q(5) | C5q.(4) A4e(2) A4q F4(1) | G4q.(2) F4e(1) G4q D5(5) | C5q.(4) A4e(2) A4q C5(4) | D5h.(5) D5q |
+R: C5q.(4) A4e(2) A4q F4(1) | {E} F4h.(2)
+L: rq | F3w(2) | C3w(5) | F3w | Bb3w(1) | F3w | C3w | Bb2h(5) C3 | F3w | F3w | C3w | F3w | Bb3w | F3w | C3w | Bb2h C3 | F3h.
+C: . | F | C7 | F | Bb | F | C7 | Bb C7 | F | F | C7 | F | Bb | F | C7 | Bb C7 | F
+
+id: happy-birthday
+titel: Happy Birthday
+komponist: Mildred und Patty Hill
+kategorie: Lieder
+stufe: 1
+takt: 3/4
+tempo: 100
+tonart: F
+stil: walzer
+auftakt: 1
+tipp: Vorzeichen: B, nur in der letzten Zeile.
+R: C4e.(1) C4s | D4q(2) C4(1) F4(4) | E4h(3) C4e.(1) C4s | D4q(2) C4(1) G4(5) | F4h(4) C4e.(1) C4s | C5q(5) A4(3) F4(1) | E4q(2) D4(1) Bb4e.(5) Bb4s | A4q(4) F4(2) G4(3) | F4h(2)
+L: rq | F3h.(2) | C3h.(5) | C3h. | F3h. | F3h. | Bb2h.(5) | C3h.(4) | F3h
+C: . | F | C7 | C7 | F | F | Bb | F C7 | F

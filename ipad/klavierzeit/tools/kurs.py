@@ -1,0 +1,145 @@
+#!/usr/bin/env python3
+"""Baut kurs.json (Kapitel, Lektionen, Schritte). Aufruf: python3 tools/kurs.py"""
+import json, os
+HERE = os.path.dirname(os.path.abspath(__file__))
+RES = os.path.join(HERE, '..', 'Klavierzeit', 'Resources')
+songs = {s['id']: s for s in json.load(open(os.path.join(RES, 'songs.json'), encoding='utf8'))}
+
+
+def info(titel, text, tasten=None, finger=None, hand='R'):
+    d = dict(art='info', titel=titel, text=text, hand=hand)
+    if tasten: d['tasten'] = tasten
+    if finger: d['finger'] = finger
+    return d
+
+
+def tasten(titel, noten, hand='R', anzahl=8):
+    return dict(art='tasten', titel=titel, noten=noten, hand=hand, anzahl=anzahl)
+
+
+def spiel(song, modus='ueben', hand='B', von=None, bis=None, tempo=100, titel=None):
+    s = songs[song]
+    has = {e['h'] for e in s['events']}
+    assert hand == 'B' or hand in has, (song, hand)
+    n = len(s['bars'])
+    d = dict(art='spiel', song=song, modus=modus, hand=hand, tempo=tempo, titel=titel or s['title'])
+    if von is not None: assert 0 <= von <= bis < n, song; d.update(von=von, bis=bis)
+    return d
+
+
+kurs = [
+ dict(titel='Loslegen', text='Die rechte Hand', lektionen=[
+  dict(id='l11', titel='Drei Töne, ein Groove', schritte=[
+   info('So sitzt die Hand', 'Setz dich so, dass die Unterarme waagerecht liegen. Halte die Finger rund. Sie haben Nummern: Der Daumen ist 1, der kleine Finger ist 5. Das gilt für beide Hände.', [60, 62, 64, 65, 67], [1, 2, 3, 4, 5]),
+   info('Hier geht es los', 'Such das mittlere C: Es liegt direkt links neben einer Zweiergruppe schwarzer Tasten, ungefähr in der Mitte des Klaviers. Leg den rechten Daumen darauf, die anderen Finger auf die Tasten daneben.', [60, 62, 64], [1, 2, 3]),
+   tasten('Finde C, D und E', [60, 62, 64], anzahl=8),
+   spiel('drei-toene', 'ueben', 'R', tempo=80),
+   spiel('drei-toene', 'vorspielen', 'R')]),
+  dict(id='l12', titel='Fünf Finger, fünf Töne', schritte=[
+   info('Zwei Tasten mehr', 'Jetzt kommen F und G dazu. Die Hand bleibt liegen, jeder Finger hat genau eine Taste.', [60, 62, 64, 65, 67], [1, 2, 3, 4, 5]),
+   tasten('Finde F und G', [60, 64, 65, 67], anzahl=10),
+   spiel('fuenf-toene', 'ueben', 'R'),
+   spiel('erste-lichter', 'ueben', 'R', 0, 7),
+   spiel('erste-lichter', 'vorspielen', 'R')]),
+  dict(id='l13', titel='Ode an die Freude', schritte=[
+   info('Melodie mit fünf Fingern', 'Die Melodie braucht nur die fünf Tasten, die du schon kennst. Erst vier Takte, dann das Ganze mit Orchester.', [60, 62, 64, 65, 67], [1, 2, 3, 4, 5]),
+   spiel('ode-kurz', 'ueben', 'R', 0, 3, titel='Ode, Takte 1 bis 4'),
+   spiel('ode-kurz', 'ueben', 'R', 4, 7, titel='Ode, Takte 5 bis 8'),
+   spiel('ode-kurz', 'vorspielen', 'R', tempo=80),
+   spiel('ode-kurz', 'vorspielen', 'R')]),
+  dict(id='l14', titel='Achtel und Jingle Bells', schritte=[
+   info('Doppelt so schnell', 'Zwei Achtel passen in einen Schlag. Zähl laut "eins und zwei und". Achtel sind an ihrem Balken zu erkennen.'),
+   spiel('achtel', 'ueben', 'R'),
+   spiel('achtel', 'vorspielen', 'R', tempo=80),
+   spiel('jingle-bells', 'ueben', 'R', 0, 7),
+   spiel('jingle-bells', 'vorspielen', 'R', tempo=80)]),
+  dict(id='l15', titel='When the Saints', schritte=[
+   info('Pausen zählen mit', 'Fast jede Zeile beginnt mit einer Pause auf der Eins. Zähle die Eins mit und steig auf der Zwei ein.'),
+   spiel('saints', 'ueben', 'R', 0, 7),
+   spiel('saints', 'vorspielen', 'R', tempo=80),
+   spiel('largo', 'ueben', 'R', 0, 7, titel='Largo, erster Teil')]),
+ ]),
+ dict(titel='Die linke Hand', text='Bass, dann beide Hände', lektionen=[
+  dict(id='l21', titel='Links findet ihren Platz', schritte=[
+   info('Gespiegelt', 'Links liegt der kleine Finger auf dem C, eine Oktave unter dem mittleren C. Der Daumen liegt auf dem G.', [48, 50, 52, 53, 55], [5, 4, 3, 2, 1], 'L'),
+   tasten('Finde die Tasten links', [48, 50, 52, 53, 55], 'L', 10),
+   spiel('bass-links', 'ueben', 'L'),
+   spiel('bass-links', 'vorspielen', 'L')]),
+  dict(id='l22', titel='Hand in Hand', schritte=[
+   info('Beide Hände', 'Lies von unten nach oben: Was untereinander steht, klingt gleichzeitig. Im Üben-Modus wartet die App, bis alle Tasten stimmen.'),
+   spiel('hand-in-hand', 'ueben', 'R'),
+   spiel('hand-in-hand', 'ueben', 'L'),
+   spiel('hand-in-hand', 'ueben', 'B'),
+   spiel('hand-in-hand', 'vorspielen', 'B', tempo=80)]),
+  dict(id='l23', titel='Ode mit beiden Händen', schritte=[
+   spiel('ode', 'ueben', 'L', 0, 7, titel='Ode, linke Hand'),
+   spiel('ode', 'ueben', 'B', 0, 7, titel='Ode, beide Hände, Takte 1 bis 8'),
+   spiel('ode', 'ueben', 'B', 8, 15, titel='Ode, beide Hände, Takte 9 bis 16'),
+   spiel('ode', 'vorspielen', 'B', tempo=70)]),
+ ]),
+ dict(titel='Akkorde und Pop', text='Vier Griffe für die meisten Popsongs', lektionen=[
+  dict(id='l31', titel='Vier Griffe', schritte=[
+   info('Drei Tasten, ein Klang', 'Ein Akkord sind mehrere Töne auf einmal. Drück alle drei Tasten gleichzeitig, mit runden Fingern: 1, 3 und 5.', [60, 64, 67], [1, 3, 5]),
+   info('Von Griff zu Griff', 'Von C-Dur zu a-Moll wandert nur der kleine Finger eine Taste nach rechts. Die Hand bleibt nah an den Tasten.', [60, 64, 69], [1, 2, 5]),
+   spiel('akkorde-rechts', 'ueben', 'R'),
+   spiel('akkorde-rechts', 'vorspielen', 'R')]),
+  dict(id='l32', titel='Vier Akkorde', schritte=[
+   info('Links der Grundton', 'Die linke Hand spielt nur den Ton, nach dem der Akkord heißt. Daumen auf C, dann G, A und F darunter.', [41, 43, 45, 48], [5, 4, 3, 1], 'L'),
+   spiel('vier-akkorde', 'ueben', 'L', 0, 7),
+   spiel('vier-akkorde', 'ueben', 'B', 0, 7),
+   spiel('vier-akkorde', 'vorspielen', 'B')]),
+  dict(id='l33', titel='Akkorde zerlegen', schritte=[
+   info('Nacheinander statt gleichzeitig', 'Dieselben Griffe, aber Ton für Ton. Die Hand hält die Form, nur die Finger tippen.', [60, 64, 69], [1, 2, 5]),
+   spiel('nachtzug', 'ueben', 'R', 0, 7),
+   spiel('nachtzug', 'ueben', 'B', 0, 7),
+   spiel('nachtzug', 'vorspielen', 'B', tempo=80)]),
+  dict(id='l34', titel='Weite', schritte=[
+   info('Melodie mit Bass', 'Rechts wandert der Daumen auf das G. Links reicht ein Ton pro Takt.', [67, 69, 71, 72, 74], [1, 2, 3, 4, 5]),
+   spiel('weite', 'ueben', 'R', 0, 15),
+   spiel('weite', 'ueben', 'B', 0, 15),
+   spiel('weite', 'vorspielen', 'B', tempo=80)]),
+ ]),
+ dict(titel='Neue Lagen', text='Mehr als fünf Tasten, schwarze Tasten', lektionen=[
+  dict(id='l41', titel='Daumen untersetzen', schritte=[
+   info('Mehr als fünf Tasten', 'Eine Tonleiter hat acht Töne, du hast fünf Finger. Nach dem dritten Finger schlüpft der Daumen unter der Hand durch auf das F.', [60, 62, 64, 65, 67, 69, 71, 72], [1, 2, 3, 1, 2, 3, 4, 5]),
+   spiel('tonleiter', 'ueben', 'R'),
+   spiel('tonleiter', 'vorspielen', 'R', tempo=80),
+   spiel('schwanensee', 'ueben', 'R', 0, 7)]),
+  dict(id='l42', titel='Schwarze Tasten', schritte=[
+   info('Vorzeichen', 'Ein Kreuz macht den Ton einen Halbton höher, ein B einen Halbton tiefer. Steht es vorne in der Zeile, gilt es im ganzen Stück.', [66, 70]),
+   tasten('Finde Fis und B', [65, 66, 67, 69, 70], anzahl=10),
+   spiel('aura-lee', 'ueben', 'R'),
+   spiel('aura-lee', 'vorspielen', 'B', tempo=70)]),
+  dict(id='l43', titel='Im Dreivierteltakt', schritte=[
+   spiel('amazing-grace', 'ueben', 'R'),
+   spiel('amazing-grace', 'vorspielen', 'B', tempo=70),
+   spiel('rising-sun', 'ueben', 'R'),
+   spiel('rising-sun', 'vorspielen', 'B', tempo=70)]),
+ ]),
+ dict(titel='Große Stücke', text='Längere Stücke mit beiden Händen', lektionen=[
+  dict(id='l51', titel='Kanon von Pachelbel', schritte=[
+   spiel('kanon', 'ueben', 'L', 0, 3, titel='Kanon, die acht Basstöne'),
+   spiel('kanon', 'ueben', 'B', 4, 11),
+   spiel('kanon', 'ueben', 'B', 12, 24),
+   spiel('kanon', 'vorspielen', 'B', tempo=70)]),
+  dict(id='l52', titel='Für Elise', schritte=[
+   spiel('elise', 'ueben', 'R', 0, 8),
+   spiel('elise', 'ueben', 'B', 0, 8),
+   spiel('elise', 'ueben', 'B', 9, 21),
+   spiel('elise', 'vorspielen', 'B', tempo=70)]),
+  dict(id='l53', titel='Regen am Fenster', schritte=[
+   spiel('regen-am-fenster', 'ueben', 'L', 0, 3),
+   spiel('regen-am-fenster', 'ueben', 'B', 4, 11),
+   spiel('regen-am-fenster', 'ueben', 'B', 12, 19),
+   spiel('regen-am-fenster', 'vorspielen', 'B', tempo=70)]),
+  dict(id='l54', titel='Bachs Präludium', schritte=[
+   spiel('praeludium', 'ueben', 'B', 0, 7),
+   spiel('praeludium', 'ueben', 'B', 8, 18),
+   spiel('praeludium', 'vorspielen', 'B', tempo=60)]),
+ ]),
+]
+for i, k in enumerate(kurs):
+    for j, l in enumerate(k['lektionen']):
+        l['nummer'] = f'{i+1}.{j+1}'
+json.dump(kurs, open(os.path.join(RES, 'kurs.json'), 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
+print(sum(len(k['lektionen']) for k in kurs), 'Lektionen')

@@ -1,0 +1,13 @@
+build/
+*.xcuserstate
+
+# Sounds, 32 MB: tools/hole_klaenge.sh downloads them
+Klavierzeit/Resources/GeneralUser-GS.sf2
+
+# Bought music, private use only
+Klavierzeit/Resources/gekauft.json
+tools/gekauft/
+tools/gekauft.sh
+
+# Own signing team
+Config/Signing.local.xcconfig

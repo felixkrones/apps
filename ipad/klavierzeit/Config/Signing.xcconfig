@@ -1,0 +1,3 @@
+// Your own Apple developer team. Create Config/Signing.local.xcconfig (not in git) with one line:
+// DEVELOPMENT_TEAM = ABCDE12345
+#include? "Signing.local.xcconfig"

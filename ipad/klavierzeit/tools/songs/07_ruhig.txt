@@ -1,0 +1,96 @@
+# Ruhige Klavierstücke. Satie und Chopin gemeinfrei (Töne geprüft an Mutopia), der Rest für diese App geschrieben.
+
+id: spiegelsee
+titel: Spiegelsee
+komponist: Klavierzeit
+kategorie: Ruhig
+stufe: 2
+takt: 4/4
+tempo: 84
+tonart: Am
+stil: ruhig
+tipp: Links drei Töne, dann übernimmt die rechte Hand.
+A = rq re E4e(1) A4(2) C5(3) E5(5) C5(3) | rq re E4e(1) G4(2) B4(3) E5(5) B4(3) | rq re F4e(1) A4(2) C5(3) F5(5) C5(3) | rq re E4e(1) G4(2) C5(4) E5(5) C5(4) |
+B = rq re F4e(1) A4(2) D5(4) F5(5) D5(4) | rq re E4e(1) A4(2) C5(3) E5(5) C5(3) | rq re F4e(1) A4(2) C5(3) F5(5) C5(3) | rq re E4e(1) G#4(2) B4(3) D5(5) B4(3) |
+LA = A2e(5) E3(2) A3(1) re rh | E2e(5) B2(2) E3(1) re rh | F2e(5) C3(2) F3(1) re rh | C3e(5) G3(2) C4(1) re rh |
+LB = D3e(5) A3(2) D4(1) re rh | A2e(5) E3(2) A3(1) re rh | F2e(5) C3(2) F3(1) re rh | E2e(5) B2(2) E3(1) re rh |
+R: {A} {B} A4h(2) C5(4) | B4h(3) D5(5) | B4q.(3) C5e(4) B4h(3) | C5h(4) A4(2) | A4h(2) C5(4) | D5h(5) B4(3) | C5w(4) | B4w(3) | {A} {B} [A4(1) C5(3) E5(5)]w
+L: {LA} {LB} F2e(5) C3(2) F3(1) C3 F2 C3 F3 C3 | G2e(5) D3(2) G3(1) D3 G2 D3 G3 D3 | E2e(5) B2(2) E3(1) B2 E2 B2 E3 B2 | A2e(5) E3(2) A3(1) E3 A2 E3 A3 E3 | F2e(5) C3(2) F3(1) C3 F2 C3 F3 C3 | G2e(5) D3(2) G3(1) D3 G2 D3 G3 D3 | C3e(5) G3(2) C4(1) G3 C3 G3 C4 G3 | E2e(5) B2(2) E3(1) B2 E2 B2 E3 B2 | {LA} {LB} A2w(5)
+C: Am | Em | F | C | Dm | Am | F | E7 | F | G | Em | Am | F | G | C | E7 | Am | Em | F | C | Dm | Am | F | E7 | Am
+
+id: papierschiffe
+titel: Papierschiffe
+komponist: Klavierzeit
+kategorie: Ruhig
+stufe: 2
+takt: 3/4
+tempo: 96
+tonart: F
+stil: ruhig
+tipp: Links immer 5, dann 3 und 1. Vorzeichen: B.
+A = A4q(3) C5(5) A4(3) | F4h.(1) | F4q(1) Bb4(4) A4(3) | G4h.(2) |
+R: {A} A4q(2) C5(4) A4(2) | D5h.(5) | D5q(5) C5(4) Bb4(3) | C5h.(4) | D5q(5) D5 C5(4) | C5h(4) G4q(1) | C5h(4) A4q(2) | A4h.(2) | Bb4q(3) D5(5) Bb4(3) | G4h(1) C5q(4) | A4h.(2) | F4h.(1) |
+R: {A} A4q(2) C5(4) A4(2) | D5h.(5) | C5q(4) Bb4(3) G4(1) | F4h.(1)
+F = F3q(5) [A3(3) C4(1)]h |
+D = D3q(5) [F3(3) A3(1)]h |
+B = Bb2q(5) [D3(3) F3(1)]h |
+G = C3q(5) [E3(3) G3(1)]h |
+M = A2q(5) [C3(3) E3(1)]h |
+L: {F} {D} {B} {G} {F} {D} {B} {G} {B} {G} {M} {D} {B} {G} {F} {F} {F} {D} {B} {G} {F} {D} {G} F3h.(5)
+C: F | Dm | Bb | C | F | Dm | Bb | C | Bb | C | Am | Dm | Bb | C | F | F | F | Dm | Bb | C | F | Dm | C7 | F
+
+id: stille-strassen
+titel: Stille Straßen
+komponist: Klavierzeit
+kategorie: Ruhig
+stufe: 3
+takt: 6/8
+tempo: 84
+tonart: Em
+stil: ruhig
+tipp: Zuerst die linke Hand allein üben.
+WE = E2e(5) B2(2) E3(1) B2 E3 B2 |
+WC = C3e(5) G3(2) C4(1) G3 C4 G3 |
+WG = G2e(5) D3(2) G3(1) D3 G3 D3 |
+WD = D3e(5) A3(2) D4(1) A3 D4 A3 |
+A = B4q.(2) E5q(5) D5e(4) | E5h.(5) | D5q.(4) B4q(2) A4e(1) | A4h.(1) | B4q.(1) E5q(4) F#5e(5) | G5h.(5) | E5q.(3) D5q(2) C5e(1) | D5h.(2) |
+R: {A} E5q.(3) G5(5) | F#5q.(4) D5(2) | E5q.(3) B4(1) | D5q.(3) B4(1) | C5q.(3) B4q(2) A4e(1) | A4q.(1) D5(4) | B4h.~(2) | B4h. | {A} E5h.(3)
+L: {WE} {WC} {WG} {WD} {WE} {WG} {WC} {WD} {WC} {WD} {WE} {WG} {WC} {WD} {WE} {WE} {WE} {WC} {WG} {WD} {WE} {WG} {WC} {WD} E2e(5) B2(2) E3h(1)
+C: Em | C | G | D | Em | G | C | D | C | D | Em | G | C | D | Em | Em | Em | C | G | D | Em | G | C | D | Em
+
+id: gnossienne
+titel: Gnossienne Nr. 1 (in a-Moll)
+komponist: Erik Satie
+kategorie: Ruhig
+stufe: 2
+takt: 4/4
+tempo: 72
+tonart: Am
+stil: ruhig
+tipp: Von f-Moll verlegt, ohne Vorschläge. Achte auf Dis und Fis.
+M = rq E5e(2) G5(4) F#5q(3) E5(2) |
+Z = D5h(4) B4(2) | D5h(4) B4(2) | B4q(2) A4h.~(1) | A4w |
+F = re E5e(1) F#5(2) G#5(3) A5(1) B5(2) D#6(4) B5(2) | A5q(1) A5h.(5) | A5h(5) G#5(4) | E5h(2) D#5(1) | B4q(2) A4h.~(1) | A4w |
+R: {M} D#5h(1) D#5 | {M} A5h(5) A5 | {M} D#5h(3) B4(1) | B4q(2) B4h.(2) | B4q(2) A4h.~(1) | A4w | {Z} {Z} {F} {Z}
+L: A2w(5) | A2w | A2w | A2w | A2w | A2w | E3w(1) | A2w(5) | A2w | D3w(2) | D3w | A2w(5) | A2w | D3w(2) | D3w | A2w(5) | A2w | A2w | A2w | A2w | A2w | A2w | A2w | D3w(2) | D3w | A2w(5) | A2w
+C: Am | Am | Am | Am | Am | Am | Em | Am | Am | Dm | Dm | Am | Am | Dm | Dm | Am | Am | Am | Am | Am | Am | Am | Am | Dm | Dm | Am | Am
+
+id: chopin-prelude
+titel: Prélude in e-Moll
+komponist: Frédéric Chopin
+kategorie: Ruhig
+stufe: 3
+takt: 4/4
+tempo: 56
+tonart: Em
+stil: keine
+auftakt: 1
+tipp: Op. 28 Nr. 4. Links Halbe statt Achtel.
+R: B3e.(1) B4s(5) | B4h.(4) C5q(5) | B4h.(4) C5q(5) | B4h.(4) C5q(5) | B4h.(4) Bb4q(3) | A4h.(3) B4q(4) | A4h.(3) B4q(4) | A4h.(3) B4e.(4) A4s(3) | A4h.(3) G#4q~(2) |
+R: G#4q A4e(2) B4(3) D5(5) C5(4) E4(1) A4(3) | F#4h.(2) A4q(4) | F#4h.(2) A4q(4) | G4e(5) F#4(4) C4(2) B3(1) D#4(2) F#4(3) D5et(5) C5(4) B4(3) |
+R: B4h.(3) C5q(4) | B4h.(3) C5q(4) | B4h.(3) C5q(4) | B4e.(3) A#4s(2) A#4q(2) A5q(5) F#5e.(4) E5s(3) | E5e(3) D#5(2) C6(5) D#5(1) D#5(1) E5(2) G5(4) B4(1) | D5e(4) C5(3) E5et(5) E4(1) A4(3) F#4q.(2) A4e(4) |
+R: F#4h.(2) A4q(4) | F#4h~(2) F#4q~ F#4e. E4s(1) | E4h.(1) F#4q(2) | E4h.(1) F#4q(2) | E4h(1) rh | E4h(2) D#4(1) | E4w(2)
+L: rq | [G3(5) B3(3) E4(1)]h [G3 B3 E4] | [F#3 A3 E4]h [F#3 A3 D#4] | [F3 A3 D#4]h [F3 A3 D4]q [F3 G#3 D4] | [E3 G#3 D4]h [E3 G3 D4]q [E3 G3 C#4] | [E3 G3 C4]h [E3 F#3 C4] | [E3 F#3 C4]h [D#3 F#3 C4] | [D3 F#3 C4]h [D3 F#3 C4] | [D3 F3 C4]h [D3 F3 B3] |
+L: [C3 E3 B3]q [C3 E3 A3] [C3 E3 A3]h | [B2 E3 A3]q [B2 D#3 A3] [C3 E3 A3]h | [B2 D#3 A3]h [C3 E3 A3] | [B2 D#3 A3]q rq rh |
+L: [G3(5) B3(3) E4(1)]h [G3 B3 E4] | [F#3 A3 E4]h [F3 A3 D#4] | [F3 G#3 D#4]q [F3 G#3 D4] [E3 G#3 D4]h | [E3 G3 D4]q [E3 G3 C#4] [C#3 E3 A#3] [C3 E3 A3] | B2q [A3 C4 F#4] [G3 B3 E4]h | [A3 C4 E4]q [E3 F#3 C4] [B2 E3 B3] [C3 E3 A3] |
+L: [B2 E3 B3]h [C3 E3 A3] | [B2 E3 B3]h [B2 D#3 B3]q [B2 D#3 A3] | [C3 G3]h [C3 Bb3]q [C3 E3 A3] | [B2 E3 A3]q [B2 E3 G#3] [B2 E3 G3]h | [Bb2 C3 G3]h rh | [B2 F#3 B3]h [B2 F#3 B3] | [E3 G3 B3]w

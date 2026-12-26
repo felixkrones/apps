@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; worker-src 'self' blob:;">
+  <title>Bildwerkstatt</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+    <header id="toolbar"></header>
+    <div id="optionsbar"></div>
+    <main id="main">
+      <aside id="tools"></aside>
+      <section id="viewport">
+        <div id="stage" class="hidden">
+          <canvas id="canvas"></canvas>
+          <canvas id="overlay"></canvas>
+          <textarea id="textedit" spellcheck="false" autocomplete="off"></textarea>
+          <div id="pending-bar"></div>
+        </div>
+        <div id="empty">
+          <div class="drop">
+            <div id="empty-icon"></div>
+            <h1>Bild hierher ziehen</h1>
+            <p>Oder klicken Sie auf einen der Knöpfe. Sie können Fotos, Bilder und PDF-Dateien öffnen.</p>
+            <div class="actions">
+              <button class="btn big primary" id="empty-open"></button>
+              <button class="btn big" id="empty-paste"></button>
+              <button class="btn big" id="empty-new"></button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer id="statusbar">
+      <span id="status-file">Kein Bild geöffnet</span>
+      <span id="status-dims"></span>
+      <span id="status-hint"></span>
+      <div class="zoom">
+        <button id="zoom-out" title="Verkleinern"></button>
+        <span class="pct" id="zoom-pct">100 %</span>
+        <button id="zoom-in" title="Vergrößern"></button>
+        <button id="zoom-fit" title="Ins Fenster einpassen"></button>
+      </div>
+    </footer>
+  </div>
+  <div id="toast"></div>
+  <div id="modal"></div>
+
+  <script src="icons.js"></script>
+  <script src="editor.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
