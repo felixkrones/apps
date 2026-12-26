@@ -27,7 +27,6 @@ final class Tests: XCTestCase {
     func testSchreibweise() {
         XCTAssertEqual(Ton.deutsch("B", 0), "H"); XCTAssertEqual(Ton.deutsch("B", -1), "B")
         XCTAssertEqual(Ton.deutsch("F", 1), "Fis"); XCTAssertEqual(Ton.deutsch("E", -1), "Es"); XCTAssertEqual(Ton.deutsch("A", -1), "As")
-        XCTAssertEqual(Ton.mitOktave(60), "c'")
         XCTAssertEqual(Akkord(t: 0, d: 0, s: "Bb", r: 10, i: []).deutsch, "B"); XCTAssertEqual(Akkord(t: 0, d: 0, s: "F#m", r: 6, i: []).deutsch, "Fism")
     }
 
@@ -104,9 +103,150 @@ final class Tests: XCTestCase {
             XCTAssertEqual(gut?.sterne, 3, id); XCTAssertEqual(gut?.richtig, gut?.gesamt, id)
             let (spaet, _) = spiele(s, e, faellig(0.12))
             XCTAssertEqual(spaet!.versatzMs, 120, accuracy: 12, id); XCTAssertGreaterThanOrEqual(spaet!.sterne, 2, id)
+            var erste = true
+            let f = faellig(0)
+            let (fast, _) = spiele(s, e) { b, t in let k = f(b, t); if erste, !k.isEmpty { erste = false; return Array(k.dropFirst()) }; return k }
+            XCTAssertEqual(fast?.sterne, 2, "\(id): ein Ton fehlt, also keine drei Sterne")
             let (stumm, _) = spiele(s, e) { _, _ in [] }
             XCTAssertEqual(stumm?.richtig, 0); XCTAssertEqual(stumm?.sterne, 0)
         }
+    }
+
+    // MARK: Pedal, Springen, Schluss
+
+    /// Spielt mit Pedal: `fuss` sagt für jeden Einsatz, ob und wie viele Sekunden nach dem Akkord der Fuß wechselt.
+    private func mitPedal(_ id: String, _ modus: Modus, _ fuss: @escaping (Int) -> Double?) -> Ergebnis? {
+        let s = bib.song(id)!, p = Practice(score: s, klang: nil)
+        var e = Practice.Einstellung(); e.modus = modus; e.pedal = true; e.bis = s.ende; p.einstellen(e)
+        var erg: Ergebnis?
+        let ende = expectation(description: "ende")
+        p.beiEnde = { erg = $0; ende.fulfill() }
+        p.testStart()
+        var offen = s.angeschlagen().sorted { $0.t < $1.t }[...], tritte: [(Double, Bool)] = [], naechster = 0, warte = 0.0
+        var t = 100.0
+        func akkord(_ tick: Int) {
+            guard let k = s.pedal!.firstIndex(where: { $0[0] == tick }), k >= naechster else { return }
+            naechster = k + 1
+            if let d = fuss(k) { tritte += [(t + 0.01, false), (t + d, true)] }
+        }
+        while t < 500, p.bild().laeuft {
+            p.schritt(0.004, jetzt: t)
+            let b = p.bild()
+            if modus == .ueben {
+                if b.pedalFehlt { warte += 0.004; if warte > 1.5, let n = offen.first { let g = offen.prefix { $0.t == n.t }; g.forEach { p.gedruecktVerarbeiten($0.p, jetzt: t) }; offen.removeFirst(g.count); warte = 0; akkord(n.t) } }
+                else if b.wartet, let n = offen.first { warte = 0; let g = offen.prefix { $0.t == n.t }; g.forEach { p.gedruecktVerarbeiten($0.p, jetzt: t) }; offen.removeFirst(g.count); akkord(n.t) }
+            } else { while let n = offen.first, Double(n.t) <= b.pos { p.gedruecktVerarbeiten(n.p, jetzt: t); offen.removeFirst(); akkord(n.t) } }
+            for x in tritte where x.0 <= t { p.pedalVerarbeiten(x.1, jetzt: t) }
+            tritte.removeAll { $0.0 <= t }
+            t += 0.004
+        }
+        wait(for: [ende], timeout: 2)
+        return erg
+    }
+
+    func testPedal() {
+        for id in ["pedal-eins", "pedal-wechsel", "nachtzug", "kanon", "praeludium"] {
+            for m in [Modus.ueben, .vorspielen] {
+                let n = bib.song(id)!.pedal!.count, was = "\(id) \(m)"
+                let gut = mitPedal(id, m) { _ in 0.15 }
+                XCTAssertEqual(gut?.pedalGesamt, n, was); XCTAssertEqual(gut?.pedalRichtig, n, was); XCTAssertEqual(gut?.quote, 1, was)
+                let liegen = mitPedal(id, m) { $0 == 0 ? 0.15 : nil }          // nie gehoben: zählt nur einmal
+                XCTAssertEqual(liegen?.pedalRichtig, 1, was); XCTAssertEqual(liegen?.richtig, liegen?.gesamt, was); XCTAssertEqual(liegen?.falsch, 0, was)
+                if m == .vorspielen { XCTAssertLessThan(liegen!.sterne, 3, was) }
+            }
+        }
+        for s in bib.songs { for (a, b) in zip(s.pedal ?? [], (s.pedal ?? []).dropFirst()) { XCTAssertLessThan(a[0], a[1], s.id); XCTAssertLessThanOrEqual(a[1], b[0], s.id) } }
+    }
+
+    func testPedalAusMIDI() {
+        let roh = stride(from: 0, to: 8 * Q, by: Q / 2).map { RohTon(t: $0, d: Q / 2, p: 60, h: .rechts) }
+        let h = 2 * Q
+        var ev: [(t: Int, an: Bool)] = []
+        for i in 0..<4 { ev.append((t: i * h + 90, an: true)); ev.append((t: (i + 1) * h + 10, an: false)) }
+        let soll: [[Int]] = [[0, h], [h, 2 * h], [2 * h, 3 * h], [3 * h, 4 * h]]
+        XCTAssertEqual(MIDIDatei.pedalSpannen(ev, roh, ende: 8 * Q), soll)
+        XCTAssertNil(MIDIDatei.pedalSpannen([], roh, ende: 8 * Q))
+    }
+
+    /// Ab einer Note mitten im Takt: Gewertet wird nur ab dort, der Vorzähler liegt weiter auf den Schlägen.
+    func testAbEinerNoteSpielen() {
+        for (id, h) in [("ode", HandWahl.beide), ("elise", .rechts), ("auld-lang-syne", .rechts), ("morgenstimmung", .rechts)] {
+            let s = bib.song(id)!, einsaetze = Set(s.angeschlagen(h).map(\.t)).sorted()
+            for von in [einsaetze[1], einsaetze[einsaetze.count / 2 + 1]] {
+                let gesamt = s.angeschlagen(h).filter { $0.t >= von }.count
+                var e = Practice.Einstellung(); e.hand = h; e.von = von; e.modus = .ueben
+                let (erg, _) = spiele(s, e) { b, _ in b.wartet ? b.ziel.map(\.p) : [] }
+                XCTAssertEqual(erg?.gesamt, gesamt, id); XCTAssertEqual(erg?.quote, 1, id)
+                e.modus = .vorspielen
+                var offen = s.angeschlagen(h).filter { $0.t >= von }.sorted { $0.t < $1.t }[...], zaehler: [Int] = []
+                let (tempo, _) = spiele(s, e) { b, _ in
+                    if let v = b.vorzaehler, zaehler.last != v { zaehler.append(v) }
+                    var r: [Int] = []
+                    while let n = offen.first, Double(n.t) <= b.pos { r.append(n.p); offen.removeFirst() }
+                    return r
+                }
+                XCTAssertEqual(tempo?.sterne, 3, id); XCTAssertGreaterThanOrEqual(zaehler.last ?? 0, 3, "\(id): Vorzähler \(zaehler)")
+            }
+        }
+    }
+
+    /// Das Ergebnis kommt erst, wenn der letzte Ton seine volle Länge hatte.
+    func testLetzterTonKlingtAus() {
+        for m in [Modus.ueben, .vorspielen] {
+            let s = bib.song("drei-toene")!              // endet mit einer Ganzen
+            var e = Practice.Einstellung(); e.hand = .rechts; e.modus = m
+            var offen = s.angeschlagen(.rechts)[...], zuletzt = 0.0, bis = 0.0
+            _ = spiele(s, e) { b, t in
+                bis = t
+                if m == .ueben { if b.wartet { zuletzt = t; return b.ziel.map(\.p) }; return [] }
+                var r: [Int] = []
+                while let n = offen.first, Double(n.t) <= b.pos { r.append(n.p); offen.removeFirst(); zuletzt = t }
+                return r
+            }
+            XCTAssertGreaterThan(bis - zuletzt, 4 * 60 / s.tempo, "\(m)")
+        }
+    }
+
+    func testNurToene() {
+        for l in bib.alleLektionen { for s in l.schritte where s.nurToene == true {
+            let o = bib.song(s.song!)!, h: Hand = s.hand == "L" ? .links : .rechts, a = o.takte((s.von ?? 0)...(s.bis ?? o.bars.count - 1)), v = a.nurToene(h)
+            XCTAssertEqual(v.angeschlagen().map(\.p), a.angeschlagen().filter { $0.h == h }.map(\.p), l.id)
+            XCTAssertTrue(v.events.filter { !$0.n.isEmpty }.allSatisfy { $0.b == 4 && $0.d == Q }, l.id)
+            XCTAssertEqual(v.events.reduce(0) { $0 + $1.d }, v.ende)
+            var e = Practice.Einstellung(); e.modus = .ueben
+            XCTAssertEqual(spiele(v, e) { b, _ in b.wartet ? b.ziel.map(\.p) : [] }.0?.quote, 1, l.id)
+        } }
+    }
+
+    /// Die Notenbeispiele der Erklärungen passen in eine Zeile und in ihren Rahmen.
+    func testErklaerungen() {
+        var bilder = 0
+        for l in bib.alleLektionen { for s in l.schritte where s.art == "info" {
+            XCTAssertLessThan(s.text!.count, 330, "\(l.id) \(s.titel)")
+            guard let id = s.song else { continue }
+            let hand = HandWahl(rawValue: s.hand)!, a = bib.song(id)!.takte(s.von!...s.bis!)
+            XCTAssertTrue(hand != .beide || a.haende.count == 3, "\(l.id): eine Hand fehlt im Bild")
+            for breite in [1238, 896] as [CGFloat] {
+                let b = NotenBild.satz(a, hand, breite: breite)
+                XCTAssertEqual(b.zeilen.count, 1, l.id); XCTAssertLessThan(b.zeilenHoehe, 260, l.id)
+            }
+            bilder += 1
+        } }
+        XCTAssertGreaterThan(bilder, 6)
+    }
+
+    // MARK: Sprachsteuerung
+
+    func testKnoepfePerSprache() {
+        let info = [Sprachknopf.haupt("Verstanden") {}, .init(worte: ["zurück"]) {}]
+        XCTAssertEqual(Sprachknopf.finde("Verstanden", info), 0); XCTAssertEqual(Sprachknopf.finde("ja gut weiter.", info), 0)
+        XCTAssertEqual(Sprachknopf.finde("Zurück", info), 1); XCTAssertNil(Sprachknopf.finde("das habe ich nicht", info)); XCTAssertNil(Sprachknopf.finde("", info))
+        XCTAssertNil(Sprachknopf.finde("Töne klingen weiter", info, ohne: "Alle Töne klingen weiter.")); XCTAssertEqual(Sprachknopf.finde("klingen verstanden", info, ohne: "Alle Töne klingen weiter."), 0)
+        let ergebnis = [Sprachknopf.haupt("Lektion abschließen") {}, .init(worte: ["nochmal", "noch einmal"]) {}]
+        XCTAssertEqual(Sprachknopf.finde("noch einmal bitte", ergebnis), 1); XCTAssertEqual(Sprachknopf.finde("Lektion abschließen", ergebnis), 0)
+        XCTAssertEqual(Sprachknopf.finde("nochmal ach nein weiter", ergebnis), 0, "das letzte Wort zählt")
+        // Kein Text der Kurses darf den Hauptknopf auslösen, während er vorgelesen wird.
+        for l in bib.alleLektionen { for s in l.schritte { if let t = s.text { XCTAssertNil(Sprachknopf.finde(t, info, ohne: t), l.id) } } }
     }
 
     func testAnhoerenUndAbschnitt() {
@@ -129,11 +269,12 @@ final class Tests: XCTestCase {
 
     /// Rendert jede Stimme der Begleitung offline: Alle Instrumente müssen klingen und zueinander passen.
     func testBegleitbandKlingt() throws {
-        for id in ["nachtzug", "erste-lichter", "weite", "ode", "kanon", "amazing-grace", "rising-sun", "gymnopedie"] {
+        for id in ["nachtzug", "erste-lichter", "weite", "ode", "kanon", "amazing-grace", "rising-sun", "gymnopedie", "greensleeves", "jupiter"] {
             let s = bib.song(id)!, b = Band.besetzung(s.style), toene = Band.toene(s, ruhig: false)
+            XCTAssertEqual(Band.instrument(s.klang) == 0, s.klang == nil, id)
             var zeile = "BAND \(id) (\(s.style)):"
-            for (k, prog) in [(Kanal.flaeche, b.flaeche), (.bass, b.bass), (.zupf, b.zupf), (.schlagzeug, b.kit)] {
-                var ev = toene.filter { $0.kanal == k }[...]
+            for (k, prog) in [(Kanal.klavier, Band.instrument(s.klang)), (.flaeche, b.flaeche), (.bass, b.bass), (.zupf, b.zupf), (.schlagzeug, b.kit)] {
+                var ev = (k == .klavier ? s.angeschlagen().flatMap { [BandTon(t: $0.t, kanal: k, p: $0.p, v: 84, an: true), BandTon(t: $0.t + $0.d - 20, kanal: k, p: $0.p, v: 0, an: false)] }.sorted { $0.t < $1.t } : toene.filter { $0.kanal == k })[...]
                 if ev.isEmpty { continue }
                 let eng = AVAudioEngine(), sam = AVAudioUnitSampler(), f = AVAudioFormat(standardFormatWithSampleRate: 44100, channels: 2)!
                 eng.attach(sam); eng.connect(sam, to: eng.mainMixerNode, format: nil)
@@ -248,10 +389,10 @@ final class Tests: XCTestCase {
     /// Beim Durchspielen ist die Zeile mit dem aktuellen Takt immer zu sehen, auch mit falschen und fehlenden Tönen.
     @MainActor func testUmblaettern() {
         var zufall = Wuerfel()
-        for s in bib.songs { for fehler in [0, 8] {
+        for s in bib.songs { for (fehler, format) in [(0, CGSize(width: 1300, height: 850)), (8, CGSize(width: 1300, height: 850)), (0, CGSize(width: 952, height: 1140))] {
             let b = BlattModell()
-            b.setzen(s, .beide, CGSize(width: 1300, height: 850), .init())
-            XCTAssertGreaterThan(b.jeSeite, 1, s.id)
+            b.setzen(s, .beide, format, .init())
+            XCTAssertGreaterThan(b.jeSeite, format.height > format.width ? 2 : 1, s.id)
             var daneben = 0, toene = 0
             for n in s.angeschlagen() {
                 if Int.random(in: 0..<100, using: &zufall) < fehler { continue }
@@ -300,7 +441,10 @@ final class Tests: XCTestCase {
         XCTAssertEqual(b.weiterueben(4).liste.count, 4); XCTAssertFalse(b.weiterueben(4).begonnen)
         XCTAssertEqual(b.woche.count, 7); XCTAssertEqual(b.woche.filter(\.heute).count, 1)
         b.geuebt(180); XCTAssertEqual(b.woche.first { $0.heute }!.minuten, 3)
+        XCTAssertEqual(b.verlauf(28).count, 28); XCTAssertEqual(b.verlauf(28).last!.minuten, 3); XCTAssertEqual(b.minutenInsgesamt, 3); XCTAssertTrue(b.meistgespielt(5).isEmpty)
+        XCTAssertEqual([0, 1, 59, 60, 135].map(StatistikSeite.dauer), ["0 Minuten", "1 Minute", "59 Minuten", "1 Std.", "2 Std. 15 Min."])
         b.stand.songs["kanon"] = .init(sterne: 2, beste: 0.8, gespielt: 1, zuletzt: Date())
+        XCTAssertEqual(b.meistgespielt(5).map(\.id), ["kanon"])
         XCTAssertEqual(b.weiterueben(4).liste.first?.id, "kanon"); XCTAssertTrue(b.weiterueben(4).begonnen)
         b.stand.songs["kanon"]!.sterne = 3
         XCTAssertFalse(b.weiterueben(4).liste.contains { $0.id == "kanon" })
@@ -325,6 +469,13 @@ final class Tests: XCTestCase {
         XCTAssertEqual(neu.profile.map(\.name), ["Felix"]); XCTAssertEqual(neu.aktiv, felix); XCTAssertEqual(neu.stand.fertig, ["l11"])
         neu.profilZuruecksetzen(felix); XCTAssertTrue(neu.stand.fertig.isEmpty)
         XCTAssertEqual(neu.songs.count, b.songs.count)
+        // Einstufung: beginnt beim passenden Kapitel, danach kommt auch das Ausgelassene noch dran
+        XCTAssertEqual(Einstufung.stufen.count, neu.kurs.count)
+        for (i, k) in neu.kurs.enumerated() { neu.einstufen(i); XCTAssertEqual(neu.naechste?.id, k.lektionen[0].id) }
+        for l in neu.kurs.last!.lektionen { neu.stand.fertig.insert(l.id) }
+        XCTAssertEqual(neu.naechste?.id, "l11")
+        XCTAssertEqual(Bibliothek(speicher: u).stand.start, neu.kurs.last!.lektionen[0].id, "bleibt gespeichert")
+        neu.profilZuruecksetzen(neu.aktiv); XCTAssertNil(neu.stand.start)
     }
 
     func testStartzeit() { measure { _ = Bibliothek(speicher: UserDefaults(suiteName: "test")!) } }
@@ -396,6 +547,8 @@ final class Tests: XCTestCase {
         let ein = MIDIEingang()
         var bekommen: [[Int]] = []
         ein.beiTaste = { p, v in bekommen.append([p, v]) }
+        var pedal: [Bool] = []
+        ein.beiPedal = { pedal.append($0) }
         var l = MIDIEventList()
         var p = MIDIEventListInit(&l, ._1_0)
         // an, an, aus, an mit Stärke 0 (= aus), dazwischen Pedal und Taktsignal
@@ -403,7 +556,7 @@ final class Tests: XCTestCase {
             var w = w0; p = MIDIEventListAdd(&l, 1024, p, 0, 1, &w)
         }
         ein.lesen(&l)
-        XCTAssertEqual(bekommen, [[60, 80], [64, 70], [60, 0], [64, 0]])
+        XCTAssertEqual(bekommen, [[60, 80], [64, 70], [60, 0], [64, 0]]); XCTAssertEqual(pedal, [true])
     }
 
     // MARK: Mikrofon-Erkennung mit dem echten Klavierklang des Soundfonts

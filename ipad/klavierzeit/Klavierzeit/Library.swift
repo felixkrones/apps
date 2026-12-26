@@ -9,6 +9,7 @@ final class Bibliothek: ObservableObject {
         var lektionen: [String: Int] = [:]      // erledigte Schritte
         var fertig: Set<String> = []
         var minuten: [String: Double] = [:]     // Tag: Sekunden
+        var start: String?                      // erste Lektion nach der Einstufung, nil = ganz vorn
     }
 
     struct Profil: Codable, Identifiable, Equatable { var id = UUID().uuidString; var name: String }
@@ -150,6 +151,18 @@ final class Bibliothek: ObservableObject {
             return (n, Int((stand.minuten[Self.tag.string(from: d)] ?? 0) / 60), kal.isDateInToday(d))
         }
     }
+    var minutenInsgesamt: Int { Int(stand.minuten.values.reduce(0, +) / 60) }
+    /// Minuten je Tag bis heute, auch Tage ohne Üben.
+    func verlauf(_ tage: Int) -> [(tag: Date, minuten: Int)] {
+        let kal = Calendar.current, heute = kal.startOfDay(for: Date())
+        return (0..<tage).reversed().map { k in
+            let d = kal.date(byAdding: .day, value: -k, to: heute)!
+            return (d, Int((stand.minuten[Self.tag.string(from: d)] ?? 0) / 60))
+        }
+    }
+    func meistgespielt(_ n: Int) -> [Score] {
+        Array(songs.filter { (stand.songs[$0.id]?.gespielt ?? 0) > 0 }.sorted { stand.songs[$0.id]!.gespielt > stand.songs[$1.id]!.gespielt }.prefix(n))
+    }
     var tageInFolge: Int {
         var n = 0, d = Date()
         let kal = Calendar.current
@@ -161,11 +174,16 @@ final class Bibliothek: ObservableObject {
     // MARK: Kurs
 
     var alleLektionen: [Lektion] { kurs.flatMap(\.lektionen) }
-    var naechste: Lektion? { alleLektionen.first { !stand.fertig.contains($0.id) } ?? alleLektionen.last }
+    var naechste: Lektion? {
+        let alle = alleLektionen, ab = alle.firstIndex { $0.id == stand.start } ?? 0
+        return (alle[ab...] + alle[..<ab]).first { !stand.fertig.contains($0.id) } ?? alle.last
+    }
+    /// Beginnt mit dem Kapitel, das zum Können passt. Die Lektionen davor bleiben offen.
+    func einstufen(_ kapitel: Int) { stand.start = kapitel > 0 ? kurs[kapitel].lektionen.first?.id : nil }
     func schrittFertig(_ l: Lektion, _ i: Int) {
         stand.lektionen[l.id] = max(stand.lektionen[l.id] ?? 0, i + 1)
         if i + 1 >= l.schritte.count { stand.fertig.insert(l.id) }
     }
     /// Bild der Lektion: das Stück, das am Ende vorgespielt wird.
-    func leitstueck(_ l: Lektion) -> Score? { (l.schritte.last { $0.modus == "vorspielen" } ?? l.schritte.last { $0.song != nil })?.song.flatMap(song) }
+    func leitstueck(_ l: Lektion) -> Score? { (l.schritte.last { $0.modus == "vorspielen" } ?? l.schritte.last { $0.art == "spiel" })?.song.flatMap(song) }
 }

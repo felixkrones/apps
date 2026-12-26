@@ -5,7 +5,7 @@ struct KursSeite: View {
     @EnvironmentObject var bib: Bibliothek
     var oeffnen: (Lektion) -> Void
     var training: (Auftrag) -> Void
-    private let spalten = Array(repeating: GridItem(.flexible(), spacing: 18), count: 5)
+    private let spalten = [GridItem(.adaptive(minimum: 220), spacing: 18)]
 
     var body: some View {
         ScrollView {
@@ -16,7 +16,7 @@ struct KursSeite: View {
                     }
                 }
                 abschnitt("Noten lesen", "Zwanzig zufällige Noten, jedes Mal neu gemischt.", nil) {
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 18), count: 3), spacing: 18) {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 400), spacing: 18)], spacing: 18) {
                         ForEach(uebungen, id: \.titel) { uebungskarte($0) }
                     }
                 }

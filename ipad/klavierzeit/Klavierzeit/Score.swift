@@ -54,14 +54,6 @@ struct Ton: Codable, Equatable {
     static func tastenname(_ midi: Int) -> String {
         ["C", "Cis", "D", "Es", "E", "F", "Fis", "G", "As", "A", "B", "H"][midi % 12]
     }
-
-    /// "c'" für das mittlere C, "c" für die Oktave darunter usw.
-    static func mitOktave(_ midi: Int) -> String {
-        let n = tastenname(midi), o = midi / 12 - 1
-        if o >= 4 { return n.lowercased() + String(repeating: "'", count: o - 3) }
-        if o == 3 { return n.lowercased() }
-        return n
-    }
 }
 
 struct Ereignis: Codable, Equatable {
@@ -114,11 +106,13 @@ struct Score: Codable, Identifiable, Equatable {
     var pickup: Int
     var style: String
     var tip: String
+    var klang: String?    // passender Klang am GEWA PP-3, nil = Klavier
     var bars: [[Int]]     // [Start, Länge]
     var events: [Ereignis]
     var chords: [Akkord]
     var sigs: [[Int]]?    // Taktwechsel: [Takt, Zähler, Nenner]
     var keys: [[Int]]?    // Tonartwechsel: [Takt, Quinten]
+    var pedal: [[Int]]?   // Haltepedal: [treten, loslassen]
 
     var ende: Int { bars.last.map { $0[0] + $0[1] } ?? 0 }
     var taktLaenge: Int { num * 4 * Q / den }
@@ -133,7 +127,18 @@ struct Score: Codable, Identifiable, Equatable {
         guard bars.count > n else { return self }
         var s = self
         s.bars = Array(bars.prefix(n)); let e = s.ende
-        s.events = events.filter { $0.t < e }; s.chords = []
+        s.events = events.filter { $0.t < e }; s.chords = []; s.pedal = nil
+        return s
+    }
+
+    /// Ein Ausschnitt aus ganzen Takten, der wieder bei null beginnt.
+    func takte(_ r: ClosedRange<Int>) -> Score {
+        var s = self
+        let a = bars[r.lowerBound][0], b = bars[r.upperBound][0] + bars[r.upperBound][1]
+        s.bars = bars[r].map { [$0[0] - a, $0[1]] }
+        s.events = events.filter { $0.t >= a && $0.t < b }.map { var e = $0; e.t -= a; return e }
+        s.chords = chords.filter { $0.t >= a && $0.t < b }.map { var c = $0; c.t -= a; return c }
+        s.pedal = nil; if r.lowerBound > 0 { s.pickup = 0 }
         return s
     }
 
@@ -174,7 +179,7 @@ struct Score: Codable, Identifiable, Equatable {
 // MARK: - Kurs
 
 struct Schritt: Codable, Equatable {
-    var art: String           // info, tasten, spiel
+    var art: String           // info (mit Tasten oder Takten aus einem Stück), tasten, spiel
     var titel: String
     var text: String?
     var tasten: [Int]?
@@ -184,6 +189,8 @@ struct Schritt: Codable, Equatable {
     var anzahl: Int?
     var song: String?
     var modus: String?
+    var pedal: Bool?
+    var nurToene: Bool?       // erst einmal ohne Rhythmus
     var tempo: Int?
     var von: Int?
     var bis: Int?
@@ -194,6 +201,7 @@ struct Lektion: Codable, Identifiable, Equatable {
     var titel: String
     var nummer: String
     var schritte: [Schritt]
+    var name: String { "\(nummer) \(titel)" }
 }
 
 struct Kapitel: Codable, Identifiable, Equatable {
@@ -340,6 +348,18 @@ extension Score {
         s.events = Notator.ereignisse(roh, bars: bars, hand: .rechts, quinten: quinten)
             + (hat(.links) ? Notator.ereignisse(roh, bars: bars, hand: .links, quinten: quinten) : [])
         s.events.sort { ($0.t, $0.h == .links ? 1 : 0) < ($1.t, $1.h == .links ? 1 : 0) }
+        return s
+    }
+
+    /// Alle Einsätze einer Hand der Reihe nach als gleichmäßige Viertel: erst die Finger, dann der Rhythmus.
+    func nurToene(_ h: Hand) -> Score {
+        let gruppen = Dictionary(grouping: angeschlagen().filter { $0.h == h }, by: \.t).sorted { $0.key < $1.key }.map(\.value)
+        let roh = gruppen.enumerated().flatMap { i, g in g.map { var n = $0; n.t = i * Q; n.d = Q; return n } }
+        var s = self
+        s.id = "uebung"; s.num = 4; s.den = 4; s.pickup = 0; s.sigs = nil; s.pedal = nil; s.chords = []; s.style = "keine"
+        s.tip = "Hier zählt nur, dass die Finger sitzen. Der Rhythmus kommt im nächsten Schritt."
+        s.bars = stride(from: 0, to: gruppen.count, by: 4).map { [$0 * Q, 4 * Q] }
+        s.events = Notator.ereignisse(roh, bars: s.bars, hand: h) { s.quinten($0) }
         return s
     }
 

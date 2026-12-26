@@ -21,7 +21,7 @@ final class MikrofonEingang {
     func start() {
         guard !laeuft else { return }
         laeuft = true
-        Klang.shared.mithoeren { [weak self] buf in
+        Klang.shared.mithoeren("tasten") { [weak self] buf in
             guard let self, let d = buf.floatChannelData?[0], buf.frameLength > 0 else { return }
             let x = Array(UnsafeBufferPointer(start: d, count: Int(buf.frameLength))), rate = buf.format.sampleRate
             self.q.async {
@@ -36,7 +36,7 @@ final class MikrofonEingang {
 
     func stop() {
         guard laeuft else { return }
-        laeuft = false; Klang.shared.mithoeren(nil); q.async { self.ohr = nil }
+        laeuft = false; Klang.shared.mithoeren("tasten", nil); q.async { self.ohr = nil }
     }
 }
 

@@ -13,23 +13,30 @@ final class Studio: ObservableObject {
     @AppStorage("bandLaut") var bandLaut = 0.7 { didSet { Klang.shared.bandLautstaerke = Float(bandLaut) } }
     @AppStorage("mikrofon") var mikrofonWunsch = true
     @AppStorage("umblaettern") var umblaettern = true
+    @AppStorage("pedal") var pedal = false           // ab der Pedal-Lektion an
+    @AppStorage("vorlesen") var vorlesen = true { didSet { if !vorlesen { vorleser.stopp() } } }
+    @AppStorage("sprachbefehle") var sprachbefehle = false
 
     let midi = MIDIEingang()
     let mikro = MikrofonEingang()
+    let vorleser = Vorleser()
+    lazy var sprache = Sprachsteuerung(vorleser)
     @Published private(set) var mikrofonAn = false
 
     /// Wer gerade zuhört (der offene Spieler). Quelle: true = Bildschirmtaste, also Ton über die App.
     private(set) var beiTaste: ((Int, Int, Bool) -> Void)?
+    private(set) var beiPedal: ((Bool) -> Void)?
     private weak var hoerer: AnyObject?
-    func zuhoeren(_ wer: AnyObject, _ f: @escaping (Int, Int, Bool) -> Void) { hoerer = wer; beiTaste = f }
+    func zuhoeren(_ wer: AnyObject, pedal: ((Bool) -> Void)? = nil, _ f: @escaping (Int, Int, Bool) -> Void) { hoerer = wer; beiTaste = f; beiPedal = pedal }
     /// Meldet nur ab, wer noch dran ist: beim Wechsel zweier Ansichten kommt das Schließen der alten oft nach dem Öffnen der neuen.
-    func weghoeren(_ wer: AnyObject) { if hoerer === wer { hoerer = nil; beiTaste = nil } }
+    func weghoeren(_ wer: AnyObject) { if hoerer === wer { hoerer = nil; beiTaste = nil; beiPedal = nil } }
 
     var hilfeNach: Double? { hilfe == 0 ? 0 : hilfe == 1 ? 3 : nil }
 
     init() {
         midi.beiTaste = { [weak self] p, v in self?.beiTaste?(p, v, false) }
-        mikro.beiTaste = { [weak self] p, v in self?.beiTaste?(p, v, false) }
+        midi.beiPedal = { [weak self] unten in self?.beiPedal?(unten) }
+        mikro.beiTaste = { [weak self] p, v in if self?.vorleser.spricht == false { self?.beiTaste?(p, v, false) } }      // die eigene Stimme ist kein Klavier
         Klang.shared.bandLautstaerke = Float(bandLaut)
     }
 

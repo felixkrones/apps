@@ -77,7 +77,7 @@ struct Notenblatt: View {
     @EnvironmentObject var studio: Studio
     @EnvironmentObject var midi: MIDIEingang
 
-    private var optionen: Satz.Optionen { .init(finger: studio.fingersatz, akkorde: studio.akkorde, namen: studio.notennamen) }
+    private var optionen: Satz.Optionen { .init(finger: studio.fingersatz, akkorde: studio.akkorde, namen: studio.notennamen, pedal: studio.pedal) }
 
     var body: some View {
         VStack(spacing: 0) {

@@ -69,11 +69,8 @@ func klaviaturZeichnen(_ ctx: GraphicsContext, _ size: CGSize, _ t: Tastatur, hi
             ctx.draw(Text("\(n)").font(.ui(d * 0.6, .bold)).foregroundStyle(Farbe.hand(r[p]!.hand)), at: c)
         }
         if zeigen {
-            ctx.draw(Text(Ton.tastenname(p)).font(.ui(min(19, f.width * 0.34), p == 60 ? .bold : .medium))
-                .foregroundStyle(markiert ? .white : p == 60 ? Farbe.tinte : Farbe.tinteLeise), at: .init(x: f.midX, y: size.height - 17))
-        }
-        if p == 60 && !markiert && f.width > 16 {   // das mittlere C als Orientierung
-            ctx.fill(Path(ellipseIn: CGRect(x: f.midX - 4, y: size.height - 41, width: 8, height: 8)), with: .color(Farbe.filz))
+            ctx.draw(Text(Ton.tastenname(p)).font(.ui(min(19, f.width * 0.34), .medium))
+                .foregroundStyle(markiert ? .white : Farbe.tinteLeise), at: .init(x: f.midX, y: size.height - 17))
         }
     }
     for p in t.von...t.bis where Tastatur.schwarz(p) {
@@ -120,8 +117,6 @@ struct KlavierUebersicht: View {
                 ctx.fill(Path(t.rahmen(p, size).insetBy(dx: 0.5, dy: 0)), with: .color(r[p].map(Farbe.hand) ?? .white))
             }
             for p in 21...108 where Tastatur.schwarz(p) { ctx.fill(Path(t.rahmen(p, size)), with: .color(r[p].map(Farbe.hand) ?? Farbe.ebenholz)) }
-            let c = t.rahmen(60, size)
-            if r[60] == nil { ctx.fill(Path(ellipseIn: CGRect(x: c.midX - 2.5, y: size.height - 9, width: 5, height: 5)), with: .color(Farbe.filz)) }
         }
         .clipShape(RoundedRectangle(cornerRadius: 3))
         .accessibilityHidden(true)

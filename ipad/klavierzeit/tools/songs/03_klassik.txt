@@ -82,6 +82,7 @@ takt: 4/4
 tempo: 72
 tonart: C
 stil: streicher
+pedal: akkord
 tipp: Die linke Hand wiederholt immer dieselben acht Töne.
 BASS = C3h(1) G2(3) | A2h(2) E2(4) | F2h(3) C2(5) | F2h(3) G2(2) |
 R: - | - | - | - | E5h(5) D5(4) | C5h(3) B4(2) | A4h(1) G4(1) | A4h(2) B4(3) |
@@ -101,6 +102,7 @@ takt: 3/4
 tempo: 132
 tonart: Am
 stil: keine
+pedal: links
 auftakt: 1
 tipp: In Achteln notiert, links vereinfacht.
 A = E5e(5) D#5(4) E5(5) B4(2) D5(4) C5(3) | A4q(1) re C4e(1) E4(2) A4(5) | B4q(5) re E4e(1) G#4(3) B4(5) |
@@ -121,6 +123,7 @@ takt: 3/4
 tempo: 72
 tonart: D
 stil: ruhig
+pedal: takt
 tipp: Links ein Basston pro Takt, die Akkorde spielt die Begleitung.
 P = rq F#5q(3) A5(5) | G5q(4) F#5(3) C#5(1) | B4q(1) C#5(2) D5(3) |
 R: - | - | - | - | {P} A4h.(1) | F#4h.~ | F#4h. | {P} A4h.(1) | C#5h.(2) | F#5h.(5) | E4h.~(1) | E4h. | F#4h.~(2) | F#4h.
@@ -136,6 +139,7 @@ takt: 3/4
 tempo: 108
 tonart: G
 stil: keine
+klang: Harpsi (F1)
 tipp: Vorzeichen: Fis.
 R: D5q(5) G4e(1) A4 B4 C5 | D5q(5) G4(1) G4 | E5q(3) C5e(1) D5 E5 F#5 | G5q(5) G4(1) G4 | C5q(4) D5e(5) C5 B4 A4 | B4q(3) C5e(4) B4 A4 G4 | F#4q(2) G4e(1) A4(2) B4(3) G4(1) | A4h.(2) |
 R: D5q(5) G4e(1) A4 B4 C5 | D5q(5) G4(1) G4 | E5q(3) C5e(1) D5 E5 F#5 | G5q(5) G4(1) G4 | C5q(4) D5e(5) C5 B4 A4 | B4q(3) C5e(4) B4 A4 G4 | A4q(2) B4e(3) A4 G4 F#4 | G4h.(1)
@@ -151,6 +155,7 @@ takt: 4/4
 tempo: 120
 tonart: C
 stil: keine
+pedal: takt
 tipp: Jeder Takt ist ein zerlegter Akkord. Bei Bach erklingt jede Figur zweimal, hier einmal.
 @bach: C4 E4 G4 C5 E5 ; C4 D4 A4 D5 F5 ; B3 D4 G4 D5 F5 ; C4 E4 G4 C5 E5 ; C4 E4 A4 E5 A5 ; C4 D4 F#4 A4 D5 ; B3 D4 G4 D5 G5 ; B3 C4 E4 G4 C5 ; A3 C4 E4 G4 C5 ; D3 A3 D4 F#4 C5 ; G3 B3 D4 G4 B4 ; G3 Bb3 E4 G4 C#5 ; F3 A3 D4 A4 D5 ; F3 Ab3 D4 F4 B4 ; E3 G3 C4 G4 C5 ; E3 F3 A3 C4 F4 ; D3 F3 A3 C4 F4 ; G2 D3 G3 B3 F4
 
@@ -163,6 +168,7 @@ takt: 4/4
 tempo: 54
 tonart: Am
 stil: keine
+pedal: bass
 tipp: Drei gleichmäßige Töne pro Schlag. Von cis-Moll nach a-Moll verlegt.
 I = E4et(1) A4(2) C5(4) E4 A4 C5 E4 A4 C5 E4 A4 C5 |
 R: {I} {I} F4et(1) A4(2) C5(4) F4 A4 C5 F4(1) Bb4(3) D5(5) F4 Bb4 D5 | E4et(1) G#4(2) D5(5) E4(1) A4(2) C5(4) E4 A4 B4(3) D4(1) G#4(3) B4(5) | C4et(1) E4(2) A4(5) E4(1) A4(2) C5(4) E4 A4 C5 E4 A4 C5 |
@@ -196,6 +202,7 @@ takt: 3/4
 tempo: 80
 tonart: C
 stil: hymne
+klang: Strings (F3)
 auftakt: 1
 A = A4q.(3) C5e(5) B4e.(4) G4s(2) | C5e(4) D5(5) C5q(4) B4(3) | A4e(2) B4(3) A4q(2) G4(1) | E4h(1) E4e(1) G4(2) | A4q.(3) C5e(5) B4e.(4) G4s(2) | C5e(3) D5(4) E5q(5) E5 | E5e(5) D5(4) C5q(3) D5(4) |
 R: E4e(1) G4(2) | {A} C5h(3) E4e(1) G4(2) | {A} C5h.(3)

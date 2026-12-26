@@ -7,33 +7,43 @@ struct Einstellungen: View {
     @State private var bluetooth = false
     @State private var letzte: String?
     @State private var ich = NSObject()
+    @State private var spielen = false
 
     var body: some View {
         NavigationStack {
             Form {
-                Section {
-                    HStack {
-                        Circle().fill(midi.geraete.isEmpty ? Farbe.hilfe : Farbe.richtig).frame(width: 12, height: 12)
-                        Text(midi.geraete.isEmpty ? "Kein Klavier verbunden" : midi.geraete.joined(separator: ", "))
-                        Spacer()
-                        if let l = letzte { Text("Letzte Taste: \(l)").foregroundStyle(.secondary) }
-                    }
-                    Button("Per Bluetooth verbinden") { bluetooth = true }
-                    Button("Neu suchen") { midi.suchen() }
-                } footer: {
-                    Text("Bluetooth: Klavier einschalten, auf \"Per Bluetooth verbinden\" tippen und das GEWA in der Liste auswählen. Taucht es nicht auf, beende zuerst die GEWA-App.\nKabel: vom Anschluss \"USB to Host\" am Klavier zum USB-C-Anschluss des iPads. Danach erscheint das Klavier hier von selbst.")
-                }
-                Section {
-                    Toggle("Über das Mikrofon mithören, wenn kein Klavier verbunden ist", isOn: $studio.mikrofonWunsch)
-                } footer: { Text("Bei Akkorden und Hintergrundgeräuschen ungenauer. Die Begleitung läuft dabei nur über Kopfhörer.") }
-                Section { } footer: { Text("Notenschrift: Bravura (SIL Open Font License). Klänge: GeneralUser GS von S. Christian Collins.") }
+                if spielen { Section { SpielOptionen(pedal: true).padding(.vertical, 8) } } else { klavier }
             }
-            .navigationTitle("Klavier").navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Fertig") { zu() } } }
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Picker("Bereich", selection: $spielen) { Text("Klavier").tag(false); Text("Anzeige und Ton").tag(true) }.pickerStyle(.segmented).frame(width: 340)
+                }
+                ToolbarItem(placement: .confirmationAction) { Button("Fertig") { zu() } }
+            }
         }
         .tint(Farbe.tinte)
         .sheet(isPresented: $bluetooth, onDismiss: { midi.bluetoothMerken() }) { BluetoothFenster() }
-        .onAppear { studio.zuhoeren(ich) { p, v, _ in if v > 0 { DispatchQueue.main.async { letzte = Ton.mitOktave(p) } } } }
+        .onAppear { studio.zuhoeren(ich, pedal: { if $0 { DispatchQueue.main.async { letzte = "Pedal" } } }) { p, v, _ in if v > 0 { DispatchQueue.main.async { letzte = Ton.tastenname(p) } } } }
         .onDisappear { studio.weghoeren(ich); studio.mikrofonPruefen() }
+    }
+
+    @ViewBuilder private var klavier: some View {
+        Section {
+            HStack {
+                Circle().fill(midi.geraete.isEmpty ? Farbe.hilfe : Farbe.richtig).frame(width: 12, height: 12)
+                Text(midi.geraete.isEmpty ? "Kein Klavier verbunden" : midi.geraete.joined(separator: ", "))
+                Spacer()
+                if let l = letzte { Text("Letzte Taste: \(l)").foregroundStyle(.secondary) }
+            }
+            Button("Per Bluetooth verbinden") { bluetooth = true }
+            Button("Neu suchen") { midi.suchen() }
+        } footer: {
+            Text("Klavier einschalten, \"Per Bluetooth verbinden\" tippen, GEWA auswählen. Fehlt es in der Liste, erst die GEWA-App beenden.")
+        }
+        Section {
+            Toggle("Über das Mikrofon mithören, wenn kein Klavier verbunden ist", isOn: $studio.mikrofonWunsch)
+        } footer: { Text("Bei Akkorden und Hintergrundgeräuschen ungenauer. Die Begleitung läuft dabei nur über Kopfhörer.") }
+        Section { } footer: { Text("Notenschrift: Bravura (SIL Open Font License). Klänge: GeneralUser GS von S. Christian Collins.") }
     }
 }

@@ -4,12 +4,12 @@ import QuartzCore
 enum Modus: String, CaseIterable, Identifiable {
     case anhoeren, ueben, vorspielen
     var id: String { rawValue }
-    var name: String { self == .anhoeren ? "Anhören" : self == .ueben ? "Üben" : "Vorspielen" }
+    var name: String { self == .anhoeren ? "Anhören" : self == .ueben ? "Üben" : "Im Tempo" }
     var erklaerung: String {
         switch self {
         case .anhoeren: return "Die App spielt vor, du schaust und hörst zu."
         case .ueben: return "Die App wartet bei jeder Note auf dich."
-        case .vorspielen: return "Mit Begleitung im Tempo. Hier gibt es Sterne."
+        case .vorspielen: return "Du spielst im festen Tempo, die App wartet nicht. Hier gibt es Sterne."
         }
     }
 }
@@ -24,14 +24,17 @@ struct Ergebnis: Equatable {
     var mitHilfe: Int
     var versatzMs: Double          // im Mittel, + = zu spät
     var abschnitte: [Double]       // Trefferquote je Übungsabschnitt (NaN = nicht gespielt)
+    var pedalGesamt = 0
+    var pedalRichtig = 0
 
     var quote: Double {
         guard gesamt > 0 else { return 0 }
-        return max(0, min(1, (Double(richtig) - 0.25 * Double(falsch)) / Double(gesamt)))
+        return max(0, min(1, (Double(richtig + pedalRichtig) - 0.25 * Double(falsch)) / Double(gesamt + pedalGesamt)))
     }
+    /// Drei Sterne nur, wenn alles stimmt: jeder Ton getroffen, keine falsche Taste, jeder Pedalwechsel.
     var sterne: Int {
         guard modus == .vorspielen else { return 0 }
-        return quote >= 0.95 ? 3 : quote >= 0.8 ? 2 : quote >= 0.6 ? 1 : 0
+        return quote == 1 ? 3 : quote >= 0.8 ? 2 : quote >= 0.6 ? 1 : 0
     }
 }
 
@@ -46,12 +49,15 @@ struct Momentbild {
     var vorzaehler: Int? = nil
     var fehler: [(t: Double, p: Int, h: Hand)] = []
     var laeuft = false
+    var pedal = false                      // Pedal ist unten
+    var pedalFehlt = false                 // die App wartet auf das Pedal
 }
 
 /// Der Übungskern: Uhr, Bewertung und Begleitung. Läuft auf einer eigenen seriellen Queue.
 final class Practice {
     struct Note { var id: Int; var t: Int; var d: Int; var p: Int; var h: Hand; var finger: Int? }
-    struct Ziel { var t: Int; var noten: [Note]; var fehler = 0; var hilfe = false }
+    /// Ein Einsatz: Töne, oder (nur beim Üben) ein Pedalwechsel mit seiner Nummer in score.pedal.
+    struct Ziel { var t: Int; var noten: [Note]; var fehler = 0; var hilfe = false; var pedal: Int? = nil }
 
     struct Einstellung {
         var modus: Modus = .ueben
@@ -63,7 +69,7 @@ final class Practice {
         var metronom = false
         var begleitung = true
         var andereHand = false
-        var echo = false               // eigene Tasten über die App hörbar machen
+        var pedal = false              // Pedalwechsel verlangen und bewerten
     }
 
     let score: Score
@@ -75,6 +81,14 @@ final class Practice {
     private(set) var ziele: [Ziel] = []
     private var stand: [NotenStand] = []
     private var alle: [Note] = []          // alle angeschlagenen Noten beider Hände
+    private let toene: Int                 // danach folgen in stand die Pedalwechsel
+    private var pedale: [Int] = []         // zu bewertende Pedalwechsel
+    private var pedalNr = 0                // der nächste davon im Tempo
+    private var pedalUnten = false, pedalSeit = -1.0
+    private var letzterWechsel: (k: Int, zeit: Double)?
+    private var einsatz = 0.0              // wann der erste Ton des letzten Einsatzes kam
+    private var schluss = 0.0              // hier ist der letzte Ton zu Ende
+    private var autoPedal: [(t: Int, an: Bool)] = [], pi = 0
     private var versatz: [Double] = []
     private var akt = 0                    // aktuelles Ziel
     private var band: [BandTon] = [], bi = 0
@@ -114,12 +128,13 @@ final class Practice {
         self.score = score; self.klang = klang; self.e = Einstellung()
         abschnitte = Self.abschnitte(score)
         let nr = Self.nummern(score)
+        toene = nr.reduce(0) { $0 + $1.count }
         for (i, ev) in score.events.enumerated() {
             for (j, n) in ev.n.enumerated() where !n.haelt {
                 alle.append(Note(id: nr[i][j], t: ev.t, d: ev.d, p: n.p, h: ev.h, finger: n.f))
             }
         }
-        stand = Array(repeating: .offen, count: nr.reduce(0) { $0 + $1.count })
+        stand = Array(repeating: .offen, count: toene + (score.pedal?.count ?? 0))
         e.bis = score.ende
         aufbauen()
     }
@@ -169,11 +184,15 @@ final class Practice {
         }
     }
 
+    func pedal(_ unten: Bool) { q.async { self.pedalVerarbeiten(unten, jetzt: CACurrentMediaTime()) } }
+
     func bild() -> Momentbild {
         q.sync {
             var m = Momentbild()
             m.pos = pos; m.stand = stand; m.gedrueckt = gedrueckt; m.laeuft = laeuft; m.wartet = wartet
             m.fehler = fehlerListe
+            m.pedal = e.modus == .anhoeren ? score.pedal?.contains { Double($0[0]) <= pos && pos < Double($0[1]) } ?? false : pedalUnten
+            m.pedalFehlt = wartet && akt < ziele.count && ziele[akt].pedal != nil
             if e.modus != .anhoeren, akt < ziele.count {
                 m.ziel = ziele[akt].noten.filter { stand[$0.id] == .offen }
                 m.hilfe = ziele[akt].hilfe
@@ -193,12 +212,22 @@ final class Practice {
     }
 
     private func aufbauen() {
-        fertig = false; falsch = 0; geholfen = 0; versatz = []; fehlerListe = []; gedrueckt = [:]
+        fertig = false; falsch = 0; geholfen = 0; versatz = []; fehlerListe = []; gedrueckt = [:]; letzterWechsel = nil
         for i in stand.indices { stand[i] = .offen }
         var gruppen: [Int: [Note]] = [:]
         for n in alle where e.hand.enthaelt(n.h) && n.t >= e.von && n.t < e.bis { gruppen[n.t, default: []].append(n) }
         ziele = gruppen.keys.sorted().map { Ziel(t: $0, noten: gruppen[$0]!, hilfe: e.hilfeNach == 0) }
         akt = 0
+        schluss = Double(min(e.bis, score.angeschlagen(e.hand).filter { $0.t >= e.von && $0.t < e.bis }.map { $0.t + $0.d }.max() ?? e.bis))
+        pedalNr = 0
+        pedale = (score.pedal ?? []).indices.filter { k in e.pedal && gruppen[score.pedal![k][0]] != nil }
+        if e.modus == .ueben {
+            for k in pedale {
+                let t = score.pedal![k][0], n = ziele.first { $0.t > t }?.t ?? score.pedal![k][1]
+                ziele.append(Ziel(t: t + max(1, min(Q / 2, (n - t) / 2)), noten: [], pedal: k))
+            }
+            ziele.sort { $0.t < $1.t }
+        }
         let start = Double(e.von)
         if e.modus == .ueben {
             pos = Double(ziele.first?.t ?? e.von) - Double(Q) / 2
@@ -206,21 +235,21 @@ final class Practice {
             // Vorzähler: ein Takt, bei Auftakt so, dass er richtig einsetzt
             let ti = score.takt(bei: e.von), (z, n) = score.taktart(ti)
             let schlag = n == 8 && z % 3 == 0 ? Q * 3 / 2 : 4 * Q / n, voll = z * 4 * Q / n
-            let fehlt = ti == 0 && score.pickup > 0 ? voll - score.pickup : 0
-            var vor = fehlt > 0 ? fehlt : voll
+            let auftakt = ti == 0 && score.pickup > 0, eins = auftakt ? score.pickup - voll : score.bars[ti][0]      // gedachte Eins des Taktes
+            var vor = auftakt ? e.von - eins : voll
             if vor < 3 * schlag && voll >= 2 * schlag { vor += voll }
             pos = start - Double(vor)
             klicks = []
             var t = e.von - vor
-            let ersterVoll = ti == 0 && score.pickup > 0 ? e.von - (voll - score.pickup) : e.von
-            while t < e.von { klicks.append((t, (t - ersterVoll) % voll == 0)); t += schlag }
+            t += ((eins - t) % schlag + schlag) % schlag          // auf den nächsten Schlag, wenn mitten im Takt begonnen wird
+            while t < e.von { klicks.append((t, (t - eins) % voll == 0)); t += schlag }
         }
         startPos = pos
         for (i, b) in score.bars.enumerated() where b[0] + b[1] > e.von && b[0] < e.bis {
             let (z, n) = score.taktart(i), schlag = n == 8 && z % 3 == 0 ? Q * 3 / 2 : 4 * Q / n
             let versatzT = i == 0 && score.pickup > 0 ? (score.taktLaenge - score.pickup) % schlag : 0
             var t = b[0] + (versatzT == 0 ? 0 : schlag - versatzT)
-            while t < b[0] + b[1] { klicks.append((t, t == b[0] && !(i == 0 && score.pickup > 0))); t += schlag }
+            while t < b[0] + b[1] { if t >= e.von { klicks.append((t, t == b[0] && !(i == 0 && score.pickup > 0))) }; t += schlag }
         }
         if e.modus == .ueben { klicks = [] }
         naechsterKlick = 0
@@ -237,6 +266,9 @@ final class Practice {
         }
         auto.sort { ($0.t, $0.an ? 1 : 0) < ($1.t, $1.an ? 1 : 0) }
         ai = 0; wartet = false
+        autoPedal = e.modus == .anhoeren ? (score.pedal ?? []).filter { $0[1] > e.von && $0[0] < e.bis }.flatMap { [(max($0[0], e.von) + Q / 6, true), ($0[1], false)] } : []
+        autoPedal.sort { ($0.t, $0.an ? 1 : 0) < ($1.t, $1.an ? 1 : 0) }
+        pi = 0
     }
 
     private var ticksProSekunde: Double { score.tempo / 60 * Double(Q) * e.tempo }
@@ -246,19 +278,24 @@ final class Practice {
         guard laeuft, !fertig else { return }
         let v = ticksProSekunde
         if e.modus == .ueben {
-            let grenze = akt < ziele.count ? Double(ziele[akt].t) : Double(e.bis)
+            let grenze = akt < ziele.count ? Double(ziele[akt].t) : .infinity
             let hinten = akt > 0 ? Double(ziele[akt - 1].t) : -.infinity
             pos = min(grenze, pos + dt * v * (pos < hinten ? 5 : 1))
             if akt < ziele.count && pos >= grenze {
                 if !wartet { wartet = true; wartetSeit = jetzt }
+                if let k = ziele[akt].pedal, akt == ziele.count - 1, jetzt - wartetSeit > 3 { stand[toene + k] = .verpasst; akt += 1; return }      // am Ende nicht hängen bleiben
                 if let h = e.hilfeNach, h > 0, !ziele[akt].hilfe, jetzt - wartetSeit > h { ziele[akt].hilfe = true }
             } else { wartet = false }
             klingen(bis: pos, sperre: akt < ziele.count ? grenze : .infinity)
-            // nach dem letzten Ton nicht noch den ganzen Resttakt abwarten
-            if akt >= ziele.count && pos >= min(Double(e.bis), hinten + Double(Q)) { beenden() }
+            // den letzten Ton ausklingen lassen, aber nicht noch den ganzen Resttakt abwarten
+            if akt >= ziele.count && pos >= schluss + 0.35 * v { beenden() }
         } else {
             pos += dt * v
             klingen(bis: pos + verzug * v, sperre: .infinity)
+            while pedalNr < pedale.count, case let k = pedale[pedalNr], stand[toene + k] != .offen || pos > pedalFrist(k, v) {
+                if stand[toene + k] == .offen { stand[toene + k] = .verpasst }
+                pedalNr += 1
+            }
             if e.modus == .vorspielen {
                 let fenster = 0.3 * v
                 while akt < ziele.count, Double(ziele[akt].t) + fenster < pos || ziele[akt].noten.allSatisfy({ stand[$0.id] != .offen }) {
@@ -287,6 +324,7 @@ final class Practice {
             if b.an { klang?.an(.klavier, b.p, b.v); if e.modus == .anhoeren { gedrueckt[b.p] = true } }
             else { klang?.aus(.klavier, b.p); if e.modus == .anhoeren { gedrueckt[b.p] = nil } }
         }
+        while pi < autoPedal.count, Double(autoPedal[pi].t) <= p { klang?.pedal(autoPedal[pi].an); pi += 1 }
         while naechsterKlick < klicks.count, Double(klicks[naechsterKlick].t) <= p {
             let k = klicks[naechsterKlick]; naechsterKlick += 1
             if e.metronom || k.t < e.von { klang?.klick(betont: k.betont) }
@@ -299,12 +337,20 @@ final class Practice {
         if letzterTreffer.p == p && jetzt - letzterTreffer.zeit < 0.06 { return }     // Prellen
         if e.modus == .ueben {
             guard akt < ziele.count else { gedrueckt[p] = true; return }
+            if let k = ziele[akt].pedal {
+                if akt + 1 < ziele.count, ziele[akt + 1].noten.contains(where: { $0.p == p }) { stand[toene + k] = .verpasst; akt += 1 }      // ohne Pedal weitergespielt
+                else { if akt > 0, ziele[akt - 1].noten.contains(where: { $0.p == p }) { gedrueckt[p] = true } else { falschGedrueckt(p) }; return }
+            }
             if let n = ziele[akt].noten.first(where: { $0.p == p && stand[$0.id] == .offen }) {
                 let half = ziele[akt].hilfe && e.hilfeNach != 0
+                if ziele[akt].noten.allSatisfy({ stand[$0.id] == .offen }) { einsatz = jetzt }
                 stand[n.id] = half ? .mitHilfe : .richtig
                 if half { geholfen += 1 }
                 gedrueckt[p] = true; letzterTreffer = (p, jetzt)
-                if ziele[akt].noten.allSatisfy({ stand[$0.id] != .offen }) { akt += 1; wartet = false }
+                if ziele[akt].noten.allSatisfy({ stand[$0.id] != .offen }) {
+                    akt += 1; wartet = false
+                    if akt < ziele.count, let k = ziele[akt].pedal { letzterWechsel = (k, einsatz); if pedalUnten { pedalGetreten() } }
+                }
             } else if ziele[akt].noten.contains(where: { $0.p == p }) {
                 gedrueckt[p] = true      // im selben Akkord doppelt gedrückt
             } else {
@@ -329,6 +375,31 @@ final class Practice {
         }
     }
 
+    /// Das Pedal zählt, wenn der Fuß beim neuen Akkord oder kurz danach neu nach unten geht. Liegen lassen zählt nicht.
+    func pedalVerarbeiten(_ unten: Bool, jetzt: Double) {
+        pedalUnten = unten
+        guard unten else { return }
+        pedalSeit = jetzt
+        guard laeuft, !fertig else { return }
+        if e.modus == .ueben { pedalGetreten() }
+        else {
+            let v = ticksProSekunde
+            if let k = pedale.first(where: { stand[toene + $0] == .offen && pos >= Double(score.pedal![$0][0]) - 0.2 * v }) { stand[toene + k] = .richtig }
+        }
+    }
+
+    private func pedalGetreten() {
+        guard let w = letzterWechsel, pedalSeit >= w.zeit - 0.15 else { return }
+        if akt < ziele.count, ziele[akt].pedal == w.k { akt += 1; wartet = false } else if pedalSeit > w.zeit + 1.2 { return }      // etwas zu spät, aber noch gut
+        stand[toene + w.k] = .richtig; letzterWechsel = nil
+    }
+
+    /// Bis hier muss das Pedal beim Vorspielen unten sein.
+    private func pedalFrist(_ k: Int, _ v: Double) -> Double {
+        let a = Double(score.pedal![k][0]), b = Double(score.pedal![k][1])
+        return a + min(0.7 * v, 0.6 * (b - a))
+    }
+
     private func falschGedrueckt(_ p: Int) {
         gedrueckt[p] = false; falsch += 1
         let h: Hand = e.hand == .rechts ? .rechts : e.hand == .links ? .links : (p >= 60 ? .rechts : .links)
@@ -342,13 +413,14 @@ final class Practice {
         let gut = noten.filter { stand[$0.id] == .richtig || stand[$0.id] == .mitHilfe }.count
         let quoten = abschnitte.map { r -> Double in
             let a = score.bars[r.lowerBound][0], b = score.bars[r.upperBound][0] + score.bars[r.upperBound][1]
-            let z = ziele.filter { $0.t >= a && $0.t < b }
+            let z = ziele.filter { $0.t >= a && $0.t < b && $0.pedal == nil }
             guard !z.isEmpty else { return .nan }
             let gute = z.filter { z in z.fehler == 0 && z.noten.allSatisfy { stand[$0.id] == .richtig } }.count
             return Double(gute) / Double(z.count)
         }
         let erg = Ergebnis(modus: e.modus, gesamt: noten.count, richtig: gut, falsch: falsch, mitHilfe: geholfen,
-                           versatzMs: versatz.isEmpty ? 0 : versatz.reduce(0, +) / Double(versatz.count), abschnitte: quoten)
+                           versatzMs: versatz.isEmpty ? 0 : versatz.reduce(0, +) / Double(versatz.count), abschnitte: quoten,
+                           pedalGesamt: pedale.count, pedalRichtig: pedale.filter { stand[toene + $0] == .richtig }.count)
         halt()
         DispatchQueue.main.async { self.beiEnde?(erg) }
     }

@@ -21,6 +21,12 @@ enum Band {
         }
     }
 
+    /// Womit die App das Stück selbst spielt: derselbe Klang, der am Klavier empfohlen wird.
+    static func instrument(_ klang: String?) -> Int {
+        let programme = ["E-Piano": 4, "Harpsi": 6, "Vibra": 11, "Organ": 16, "Guitar": 24, "Strings": 48]
+        return klang.flatMap { k in programme.first { k.hasPrefix($0.key) }?.value } ?? 0
+    }
+
     static func lage(_ a: Akkord) -> [Int] {
         // enge Lage zwischen f und e'
         Set(a.i.map { (a.r + $0) % 12 }).map { pc in let p = 48 + pc; return p < 53 ? p + 12 : p }.sorted()

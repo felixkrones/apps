@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct Startseite: View {
-    enum Reiter: String, CaseIterable { case uebersicht = "Übersicht", kurs = "Kurs", stuecke = "Stücke" }
+    enum Reiter: String, CaseIterable { case uebersicht = "Übersicht", kurs = "Lektionen", stuecke = "Stücke", statistik = "Statistik" }
     enum Offen: Identifiable {
         case lektion(Lektion), stueck(Auftrag)
         var id: String { switch self { case .lektion(let l): return "l" + l.id; case .stueck(let a): return "s" + a.score.id } }
@@ -15,41 +15,42 @@ struct Startseite: View {
     @State private var profile = false
     @State private var fehler: String?
     @State private var band: BandDatei?
+    @State private var werSpielt = false
 
     var body: some View {
         VStack(spacing: 0) {
-            kopf
+            ViewThatFits(in: .horizontal) { kopf(mitName: true); kopf(mitName: false) }
             switch reiter {
             case .uebersicht: UebersichtSeite(lektion: { offen = .lektion($0) }, stueck: spielen, wechseln: { reiter = $0 })
             case .kurs: KursSeite(oeffnen: { offen = .lektion($0) }, training: { offen = .stueck($0) })
             case .stuecke: StueckeSeite(oeffnen: spielen, importieren: importieren)
+            case .statistik: StatistikSeite(stueck: spielen)
             }
         }
         .background(Farbe.einband.ignoresSafeArea())
+        .overlay { if werSpielt { ProfilWahl { withAnimation(.easeOut(duration: 0.2)) { werSpielt = false } } } }
         .fullScreenCover(item: $offen) { o in
             switch o {
-            case .lektion(let l): LektionsAblauf(lektion: l) { naechste in
-                offen = nil
-                if let n = naechste { DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { offen = .lektion(n) } }
-            }
+            case .lektion(let l): Lektionen(lektion: l) { offen = nil }
             case .stueck(let a): Spieler(auftrag: a) { _ in offen = nil }
             }
         }
-        .sheet(isPresented: $einstellungen) { Einstellungen() }
-        .sheet(isPresented: $profile) { Profile() }
-        .sheet(item: $band) { b in StimmenWahl(datei: b) { i in band = nil; uebernehmen(b.daten, b.name, i) } }
+        .sheet(isPresented: $einstellungen) { Einstellungen().presentationSizing(.page) }
+        .sheet(isPresented: $profile) { Profile().presentationSizing(.page) }
+        .sheet(item: $band) { b in StimmenWahl(datei: b) { i in band = nil; uebernehmen(b.daten, b.name, i) }.presentationSizing(.page) }
         .alert("Import nicht möglich", isPresented: Binding(get: { fehler != nil }, set: { if !$0 { fehler = nil } })) { Button("OK") {} } message: { Text(fehler ?? "") }
         .onOpenURL { importieren($0) }
-        .onAppear(perform: startwunsch)
+        .onAppear { werSpielt = bib.profile.count > 1; startwunsch() }
     }
 
-    private var kopf: some View {
+    /// Im Hochformat reicht der Platz nicht für den Namen der App.
+    private func kopf(mitName: Bool) -> some View {
         HStack(spacing: 14) {
-            Text("Klavierzeit").font(.titel(32, .bold)).foregroundStyle(Farbe.tinte).padding(.trailing, 14)
+            if mitName { Text("Klavierzeit").font(.titel(32, .bold)).foregroundStyle(Farbe.tinte).fixedSize().padding(.trailing, 14) }
             HStack(spacing: 4) {
                 ForEach(Reiter.allCases, id: \.self) { r in
                     Button { reiter = r } label: {
-                        Text(r.rawValue).font(.ui(20, reiter == r ? .semibold : .regular)).foregroundStyle(Farbe.tinte)
+                        Text(r.rawValue).font(.ui(20, reiter == r ? .semibold : .regular)).foregroundStyle(Farbe.tinte).fixedSize()
                             .padding(.horizontal, 16).frame(height: 52)
                             .overlay(alignment: .bottom) { if reiter == r { Rectangle().fill(Farbe.filz).frame(height: 3).padding(.horizontal, 16) } }
                     }
@@ -110,6 +111,7 @@ struct Startseite: View {
         switch t[0] {
         case "kurs": reiter = .kurs
         case "stuecke": reiter = .stuecke
+        case "statistik": reiter = .statistik
         case "einstellungen": einstellungen = true
         case "profile": profile = true
         case "import": importieren(URL(fileURLWithPath: t[1]))

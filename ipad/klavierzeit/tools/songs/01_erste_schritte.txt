@@ -84,3 +84,34 @@ tonart: C
 stil: pop
 R: C4q(1) D4(2) E4(3) F4(1) | G4q(2) A4(3) B4(4) C5(5) | C5q(5) B4(4) A4(3) G4(2) | F4q(1) E4(3) D4(2) C4(1) | C4e(1) D4 E4(3) F4(1) G4 A4 B4 C5(5) | C5h(5) G4h(2) | C5e(5) B4 A4 G4 F4(1) E4(3) D4 C4 | C4w(1)
 C: C | F G | Am | F G | C | Am | F G | C
+
+id: pedal-eins
+titel: Klingen lassen
+komponist: Übungsstück
+kategorie: Übung
+stufe: 2
+takt: 4/4
+tempo: 66
+tonart: C
+stil: ruhig
+tipp: Akkord drücken, Pedal treten, Hand wegnehmen. Der Klang bleibt.
+R: [C4(1) E4(3) G4(5)]q rq rh | [C4(1) F4(3) A4(5)]q rq rh | [B3(1) D4(2) G4(5)]q rq rh | [C4(1) E4(3) G4(5)]q rq rh |
+R: [C4(1) E4(2) A4(5)]q rq rh | [C4(1) F4(3) A4(5)]q rq rh | [B3(1) D4(2) G4(5)]q rq rh | [C4(1) E4(3) G4(5)]w
+C: C | F | G | C | Am | F | G | C
+P: x . . - | x . . - | x . . - | x . . - | x . . - | x . . - | x . . - | x
+
+id: pedal-wechsel
+titel: Fuß und Finger
+komponist: Übungsstück
+kategorie: Übung
+stufe: 2
+takt: 4/4
+tempo: 66
+tonart: C
+stil: ruhig
+pedal: akkord
+tipp: Neuer Akkord, dabei Fuß hoch, gleich wieder treten.
+R: [C4(1) E4(3) G4(5)]w | [C4(1) E4(2) A4(5)]w | [C4(1) F4(3) A4(5)]w | [B3(1) D4(2) G4(5)]w |
+R: [C4 E4 G4]h [C4 E4 G4] | [C4 E4 A4]h [C4 E4 A4] | [C4 F4 A4]h [B3 D4 G4] | [C4 E4 G4]w
+L: C3w(1) | A2w(3) | F2w(5) | G2w(4) | C3w | A2w | F2h G2 | C3w
+C: C | Am | F | G | C | Am | F G | C

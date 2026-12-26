@@ -1,22 +1,24 @@
 # Klavierzeit
 
-Learn piano on the iPad. You start with real songs from the first lesson, the app listens to your piano and waits for the right key. Native app in SwiftUI, German user interface, no account, no ads, no internet needed.
+Learn piano on the iPad. You start with real songs from the first lesson, the app listens to your piano and waits for the right key. Native app in SwiftUI, German user interface, no account, no ads, no internet needed. Works in landscape and portrait.
 
 ![Sheet music of a Chopin prelude](screenshot.jpg)
 
 ## What it does
 
-- **Course:** 19 lessons, from the first notes to playing with both hands.
-- **51 built-in pieces:** Pop, quiet piano music, classical music, songs and exercises. All are in the public domain or were written for the app.
-- **Three ways to play:** Listen ("Anhören"), practise at your own speed ("Üben"), or perform with a backing band and earn stars ("Vorspielen").
+- **Course:** 22 lessons, from the first notes to longer pieces with both hands and the pedal. Short theory pages in between explain fingering, chord symbols, clefs and more.
+- **53 built-in pieces:** Pop, quiet piano music, classical music, songs and exercises. All are in the public domain or were written for the app.
+- **Three ways to play:** Listen ("Anhören"), practise at your own speed ("Üben"), or play in tempo with a backing band and earn stars ("Im Tempo"). Drag the notes and tap one to start from there.
+- **Pedal:** Shows when to press, change and release the sustain pedal, and checks it if the piano is connected.
+- **Reading aloud and voice control:** In a lesson, the app can read the texts to you, and you can say "Weiter" instead of tapping the button.
 - **Only the notes ("Noten"):** Shows the sheet music page by page. If "Automatisch umblättern" is on, the app follows your playing and turns the pages for you. Wrong or missed notes are fine.
 - **Import:** MIDI and MusicXML files, each also in an easy version.
-- **Profiles:** Separate progress for everyone who plays.
+- **Profiles and statistics:** Separate progress for everyone who plays, minutes per day and most played pieces.
 
 ## Connect a piano
 
 - **Bluetooth or USB:** Works with digital pianos that support MIDI.
-- **Without a cable:** The app listens through the microphone. This is less precise with chords and background noise.
+- **Without a cable:** The app listens through the microphone. This is less precise with chords and background noise, and the pedal is not recognised.
 
 ## Build
 
@@ -56,15 +58,16 @@ Please add only music that is in the public domain or your own. Bought pieces ca
 | File | Content |
 |---|---|
 | `Score.swift` | Data model, German note names, easy version of a piece |
-| `Practice.swift` | Practice engine: Clock, waiting, scoring |
+| `Practice.swift` | Practice engine: Clock, waiting, scoring, pedal |
 | `Engraving.swift` | Draws the notes with the font Bravura, as a running band or in lines |
 | `Follower.swift`, `SheetView.swift` | Finds the position while you play, sheet music with page turning |
 | `Backing.swift`, `Sound.swift` | Backing band from chord symbols, sound |
 | `MIDIInput.swift`, `MicInput.swift` | Keys from the piano, note detection with the microphone |
 | `Import.swift` | MIDI, MusicXML, MXL |
 | `PlayerView.swift`, `KeyboardView.swift` | Player |
-| `HomeView.swift`, `OverviewView.swift`, `CourseView.swift`, `PiecesView.swift` | Header and the three main pages |
-| `LessonView.swift`, `ProfilesView.swift`, `SettingsView.swift` | Lesson, profiles, piano connection |
+| `HomeView.swift`, `OverviewView.swift`, `CourseView.swift`, `PiecesView.swift`, `StatsView.swift` | Header and the four main pages |
+| `LessonView.swift`, `ProfilesView.swift`, `SettingsView.swift` | Lesson, profiles, settings |
+| `Voice.swift` | Reading aloud and voice control |
 | `Library.swift` | Pieces, course, progress per profile |
 
 Names in the code and comments are in German.

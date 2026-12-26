@@ -9,6 +9,7 @@ takt: 4/4
 tempo: 84
 tonart: Am
 stil: ruhig
+pedal: akkord
 tipp: Links drei Töne, dann übernimmt die rechte Hand.
 A = rq re E4e(1) A4(2) C5(3) E5(5) C5(3) | rq re E4e(1) G4(2) B4(3) E5(5) B4(3) | rq re F4e(1) A4(2) C5(3) F5(5) C5(3) | rq re E4e(1) G4(2) C5(4) E5(5) C5(4) |
 B = rq re F4e(1) A4(2) D5(4) F5(5) D5(4) | rq re E4e(1) A4(2) C5(3) E5(5) C5(3) | rq re F4e(1) A4(2) C5(3) F5(5) C5(3) | rq re E4e(1) G#4(2) B4(3) D5(5) B4(3) |
@@ -27,6 +28,7 @@ takt: 3/4
 tempo: 96
 tonart: F
 stil: ruhig
+pedal: akkord
 tipp: Links immer 5, dann 3 und 1. Vorzeichen: B.
 A = A4q(3) C5(5) A4(3) | F4h.(1) | F4q(1) Bb4(4) A4(3) | G4h.(2) |
 R: {A} A4q(2) C5(4) A4(2) | D5h.(5) | D5q(5) C5(4) Bb4(3) | C5h.(4) | D5q(5) D5 C5(4) | C5h(4) G4q(1) | C5h(4) A4q(2) | A4h.(2) | Bb4q(3) D5(5) Bb4(3) | G4h(1) C5q(4) | A4h.(2) | F4h.(1) |
@@ -48,6 +50,7 @@ takt: 6/8
 tempo: 84
 tonart: Em
 stil: ruhig
+pedal: akkord
 tipp: Zuerst die linke Hand allein üben.
 WE = E2e(5) B2(2) E3(1) B2 E3 B2 |
 WC = C3e(5) G3(2) C4(1) G3 C4 G3 |

@@ -299,7 +299,7 @@ enum MIDIDatei {
             return name.isEmpty ? g : "\(name) (\(g))"
         }
     }
-    struct Inhalt { var tpq: Int; var tempi: [(t: Int, bpm: Double)] = []; var takt: (Int, Int)?; var quinten: Int?; var moll: Bool; var spuren: [Spur] }
+    struct Inhalt { var tpq: Int; var tempi: [(t: Int, bpm: Double)] = []; var takt: (Int, Int)?; var quinten: Int?; var moll: Bool; var spuren: [Spur]; var pedal: [(t: Int, kanal: Int, an: Bool)] = [] }
 
     static func lesen(_ d: Data) throws -> Inhalt {
         let b = [UInt8](d)
@@ -335,6 +335,7 @@ enum MIDIDatei {
                     if art != 0xC && art != 0xD { guard k < ende else { break }; v = Int(b[k]); k += 1 }
                     if kan == 9 { continue }                                   // Schlagzeug
                     if art == 0xC, programm[kan] == nil { programm[kan] = p }
+                    if art == 0xB { if p == 64 { r.pedal.append((t, kan, v >= 64)) }; continue }
                     let key = kan << 8 | p
                     if art == 9 || art == 8, let a = offen.removeValue(forKey: key), a.1 > 5 { toene[kan, default: []].append((a.0, t - a.0, p, a.1)) }   // Anschlag 1 heißt stumm
                     if art == 9 && v > 0 { offen[key] = (t, v) }
@@ -556,11 +557,30 @@ enum MIDIDatei {
             }
         }
         raster(&roh)
+        let kanaele = Set(klavier.map(\.kanal))
+        let pedal = band ? nil : pedalSpannen(x.pedal.filter { kanaele.contains($0.kanal) }.map { (Int(Double($0.t) * f) - los, $0.an) }, roh, ende: bars.last![0] + takt)
         laengen(&roh, takt: takt, bindend: !band)
         let ev = (Notator.ereignisse(roh, bars: bars, hand: .rechts) { _ in quinten } + Notator.ereignisse(roh, bars: bars, hand: .links) { _ in quinten })
             .sorted { ($0.t, $0.h == .links ? 1 : 0) < ($1.t, $1.h == .links ? 1 : 0) }
         return Score(id: "", title: name, composer: "", category: "Eigene", level: MusicXML.stufe(ev, tp), num: z, den: n, tempo: tp, fifths: quinten, minor: x.moll,
-                     pickup: 0, style: stil, tip: "", bars: bars, events: ev, chords: chords)
+                     pickup: 0, style: stil, tip: "", bars: bars, events: ev, chords: chords, pedal: pedal)
+    }
+
+    /// Pedal aus der Datei: Getreten wird kurz nach dem Akkord, notiert wird es am Akkord selbst.
+    static func pedalSpannen(_ ev: [(t: Int, an: Bool)], _ roh: [RohTon], ende: Int) -> [[Int]]? {
+        let starts = Set(roh.map(\.t)).sorted()
+        var out: [[Int]] = [], seit: Int?
+        for e in ev.sorted(by: { ($0.t, $0.an ? 1 : 0) < ($1.t, $1.an ? 1 : 0) }) {
+            if e.an, seit == nil, let a = starts.last(where: { $0 <= e.t + Q / 8 }) { seit = a }
+            else if !e.an, let a = seit {
+                let b = min(ende, (e.t + Q / 8) / (Q / 4) * (Q / 4))
+                if b - a >= Q / 2 { out.append([a, b]) }
+                seit = nil
+            }
+        }
+        for i in out.indices.dropLast() where out[i + 1][0] - out[i][1] <= Q { out[i][1] = out[i + 1][0] }      // kurz gehoben heißt gewechselt
+        out = out.filter { $0[1] > $0[0] }
+        return out.count > 3 ? out : nil
     }
 
     /// Rastern: pro Schlag Sechzehntel oder Triolen, je nachdem was besser passt.

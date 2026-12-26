@@ -8,6 +8,8 @@ final class MIDIEingang: NSObject, ObservableObject, CBCentralManagerDelegate {
     @Published private(set) var geraete: [String] = []
     /// Taste, Anschlagstärke (0 = losgelassen)
     var beiTaste: ((Int, Int) -> Void)?
+    /// Haltepedal, true = getreten
+    var beiPedal: ((Bool) -> Void)?
 
     private var client = MIDIClientRef(), port = MIDIPortRef()
     private var verbunden: Set<MIDIEndpointRef> = []
@@ -88,7 +90,7 @@ final class MIDIEingang: NSObject, ObservableObject, CBCentralManagerDelegate {
                         let wort = w[i], typ = wort >> 28
                         if typ == 2 {
                             let status = (wort >> 20) & 0xF, note = Int((wort >> 8) & 0x7F), vel = Int(wort & 0x7F)
-                            if status == 9 { beiTaste?(note, vel) } else if status == 8 { beiTaste?(note, 0) }
+                            if status == 9 { beiTaste?(note, vel) } else if status == 8 { beiTaste?(note, 0) } else if status == 11 && note == 64 { beiPedal?(vel >= 64) }
                         }
                         i += [1, 1, 1, 2, 2, 4, 1, 1, 2, 2, 2, 3, 3, 4, 4, 4][Int(typ)]
                     }

@@ -56,16 +56,18 @@ struct UebersichtSeite: View {
                 }
                 Divider()
                 Button { wechseln(.stuecke) } label: {
-                    feld("\(gespielt) von \(stuecke.count)", "Stücken vorgespielt") { balken(Double(gespielt) / Double(max(1, stuecke.count))) }
+                    feld("\(gespielt) von \(stuecke.count)", "Stücke mit Sternen") { balken(Double(gespielt) / Double(max(1, stuecke.count))) }
                 }
                 Divider()
-                feld(minuten == 1 ? "1 Minute" : "\(minuten) Minuten", "diese Woche" + (bib.tageInFolge > 1 ? ", \(bib.tageInFolge) Tage in Folge" : "")) {
-                    HStack(alignment: .bottom, spacing: 8) {
-                        ForEach(woche, id: \.tag) { w in
-                            VStack(spacing: 4) {
-                                RoundedRectangle(cornerRadius: 2).fill(w.minuten > 0 ? Farbe.richtig : Farbe.tinte.opacity(0.14))
-                                    .frame(height: 6 + 34 * min(1, Double(w.minuten) / 30))
-                                Text(w.tag).font(.ui(13, w.heute ? .bold : .regular)).foregroundStyle(w.heute ? Farbe.tinte : Farbe.tinteLeise)
+                Button { wechseln(.statistik) } label: {
+                    feld(StatistikSeite.dauer(minuten), "Diese Woche" + (bib.tageInFolge > 1 ? ", \(bib.tageInFolge) Tage in Folge" : "")) {
+                        HStack(alignment: .bottom, spacing: 8) {
+                            ForEach(woche, id: \.tag) { w in
+                                VStack(spacing: 4) {
+                                    RoundedRectangle(cornerRadius: 2).fill(w.minuten > 0 ? Farbe.richtig : Farbe.tinte.opacity(0.14))
+                                        .frame(height: 6 + 34 * min(1, Double(w.minuten) / 30))
+                                    Text(w.tag).font(.ui(13, w.heute ? .bold : .regular)).foregroundStyle(w.heute ? Farbe.tinte : Farbe.tinteLeise)
+                                }
                             }
                         }
                     }
@@ -102,15 +104,15 @@ struct UebersichtSeite: View {
         let (liste, begonnen) = bib.weiterueben(4)
         return VStack(alignment: .leading, spacing: 14) {
             Text(begonnen ? "Weiterüben" : "Leichte Stücke für den Anfang").font(.titel(24)).foregroundStyle(Farbe.tinte)
-            HStack(spacing: 18) {
+            HStack(alignment: .top, spacing: 18) {
                 ForEach(liste) { s in
                     Button { stueck(s) } label: {
                         Blatt {
                             VStack(alignment: .leading, spacing: 5) {
                                 Incipit(score: s).frame(height: 110).clipped()
-                                Text(s.title).font(.titel(19)).foregroundStyle(Farbe.tinte).lineLimit(1).minimumScaleFactor(0.75)
+                                Text(s.title).font(.titel(19)).foregroundStyle(Farbe.tinte).lineLimit(1).minimumScaleFactor(0.75).frame(height: 24)
                                 HStack {
-                                    Text(s.composer).font(.ui(15)).foregroundStyle(Farbe.tinteLeise).lineLimit(1)
+                                    Text(s.composer).font(.ui(15)).foregroundStyle(Farbe.tinteLeise).lineLimit(1).minimumScaleFactor(0.75)
                                     Spacer(minLength: 6)
                                     Sterne(n: bib.sterne(s), groesse: 14)
                                 }

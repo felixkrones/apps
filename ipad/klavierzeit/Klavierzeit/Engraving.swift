@@ -69,7 +69,7 @@ final class Satz {
     private var zeilenTeile: [[Teil]] = []
     private var noteY: [Int: (CGFloat, Int)] = [:]
 
-    struct Optionen: Equatable { var finger = true; var akkorde = true; var namen = false; var taktnummern = true }
+    struct Optionen: Equatable { var finger = true; var akkorde = true; var namen = false; var taktnummern = true; var pedal = true }
 
     /// Setzt das Stück und prüft danach, ob oben oder unten etwas aus dem Bild ragt (tiefe Balken mit Fingersatz). Wenn ja, neu mit mehr Rand.
     static func passend(score: Score, wahl: HandWahl, hoehe: CGFloat, optionen: Optionen = .init()) -> Satz {
@@ -86,6 +86,7 @@ final class Satz {
 
     /// Oberste und unterste Kante aller Zeichen, oben mit Platz für die Akkordzeile.
     private(set) var rand: (oben: CGFloat, unten: CGFloat) = (.infinity, -.infinity)
+    private(set) var pedalY: CGFloat?          // Höhe der Pedallinie
 
     init(score: Score, wahl: HandWahl, hoehe H: CGFloat, maxSp: CGFloat = 23, optionen: Optionen = .init(), kompakt: Bool = false,
          zugabe: (oben: CGFloat, unten: CGFloat) = (0, 0), zeilen: [Zeile] = []) {
@@ -110,6 +111,7 @@ final class Satz {
             masse.append(.init(hand: h, violin: violin, oben: max(0, hi) + 2.4 + (h == .rechts ? extra : 0), unten: max(0, -lo) + 2.4 + (h == .links ? extra : 0)))
         }
         if masse.isEmpty { masse = [.init(hand: .rechts, violin: true, oben: 2.4, unten: 2.4)] }
+        if optionen.pedal && !kompakt && score.pedal != nil { masse[masse.count - 1].unten += 2.4 }
         masse[0].oben += zugabe.oben; masse[masse.count - 1].unten += zugabe.unten
         let akkordZeile: CGFloat = optionen.akkorde && !score.chords.isEmpty ? 2.4 : (kompakt ? 0.2 : 1.2)
         var gesamt = akkordZeile
@@ -301,8 +303,36 @@ final class Satz {
                 voriger = a.s
             }
         }
+        if o.pedal && !kompakt { pedal(unten: y1, erste: nr.reduce(0) { $0 + $1.count }) }
         teile.sort { $0.links < $1.links }
         maxBreite += 4
+    }
+
+    /// Pedallinie unter den Noten: "Ped." am Anfang, eine Zacke bei jedem Wechsel, ein Haken beim Loslassen.
+    private func pedal(unten: CGFloat, erste: Int) {
+        guard let ps = score.pedal, !ps.isEmpty else { return }
+        let yp = max(unten + 0.6 * sp, teile.map { $0.y + $0.pfad.boundingRect.maxY }.max() ?? 0) + 1.7 * sp, h = 1.0 * sp
+        pedalY = yp
+        for (k, p) in ps.enumerated() {
+            let vorn = k > 0 && ps[k - 1][1] == p[0], hinten = k + 1 < ps.count && ps[k + 1][0] == p[1]
+            let stuecke = zeilen.isEmpty ? [(p[0], p[1])] : zeilen.filter { $0.bis > p[0] && $0.von < p[1] }.map { (max(p[0], $0.von), min(p[1], $0.bis)) }
+            for (a, e) in stuecke {
+                aktTakt = score.takt(bei: a)
+                var x0 = x(Double(a)), x1 = x(Double(e), ende: true)
+                var linie = Path()
+                if a > p[0] { x0 -= 0.5 * sp; linie.move(to: .init(x: 0, y: 0)) }
+                else if vorn { linie.move(to: .init(x: 0, y: -h)); linie.addLine(to: .init(x: 0.6 * sp, y: 0)) }
+                else {
+                    let g = glyphe(0xE650, 0.8); x0 -= 0.6 * sp
+                    dazu(x0, yp, g, [erste + k], .tinte)
+                    linie.move(to: .init(x: g.boundingRect.maxX + 0.3 * sp, y: 0))
+                }
+                if e < p[1] { linie.addLine(to: .init(x: x1 - x0 - 0.3 * sp, y: 0)) }
+                else if hinten { linie.addLine(to: .init(x: x1 - x0 - 0.6 * sp, y: 0)); linie.addLine(to: .init(x: x1 - x0, y: -h)) }
+                else { x1 -= 0.9 * sp; linie.addLine(to: .init(x: x1 - x0, y: 0)); linie.addLine(to: .init(x: x1 - x0, y: -h)) }
+                dazu(x0, yp, linie.strokedPath(.init(lineWidth: 0.17 * sp, lineJoin: .round)), [erste + k], .tinte)
+            }
+        }
     }
 
     private var namen: [(CGFloat, CGFloat, Path, Int, Bool, Int)] = []
@@ -471,13 +501,13 @@ final class Satz {
             c.fill(glyphe(0xE0A4), with: .color(Farbe.falsch.opacity(0.75)))
         }
         // sichtbarer Ausschnitt per binärer Suche (Teile sind nach linker Kante sortiert)
-        let vonX = (inline ? 0 : kopfBreite * 0.6) - dx - maxBreite, bisX = breite - dx
+        let sichtbar = (inline ? 0 : kopfBreite * 0.6) - dx, vonX = sichtbar - maxBreite, bisX = breite - dx
         var lo = 0, hi = teile.count
         while lo < hi { let m = (lo + hi) / 2; if teile[m].links < vonX { lo = m + 1 } else { hi = m } }
         var i = lo
         while i < teile.count, teile[i].links < bisX {
             let t = teile[i]; i += 1
-            if inline && t.links < x(pos) - 1.9 * sp { continue }
+            if t.rechts < sichtbar || inline && t.links < x(pos) - 1.9 * sp { continue }
             var c = ctx
             c.translateBy(x: t.x + dx, y: t.y)
             c.fill(t.pfad, with: .color(farbe(t, stand)))
@@ -616,6 +646,29 @@ final class Satz {
     }
 }
 
+/// Ein paar Takte als Bild zu einer Erklärung, eine Zeile über die ganze Breite.
+struct NotenBild: View {
+    let score: Score
+    let hand: HandWahl
+    var body: some View {
+        GeometryReader { g in
+            let satz = Self.satz(score, hand, breite: g.size.width - 128)
+            Canvas { ctx, size in
+                var c = ctx; c.translateBy(x: 64, y: max(0, (size.height - satz.zeilenHoehe) / 2))
+                satz.zeichnen(zeile: 0, c, markiert: nil)
+            }
+        }
+        .background(Farbe.papier).accessibilityHidden(true)
+    }
+
+    /// So groß wie möglich, aber in einer Zeile.
+    static func satz(_ s: Score, _ h: HandWahl, breite: CGFloat) -> Satz {
+        var sp: CGFloat = h == .beide ? 11.5 : 17, satz = Satz.blatt(score: s, wahl: h, breite: breite, sp: sp, optionen: .init())
+        while satz.zeilen.count > 1, sp > 8 { sp -= 1; satz = Satz.blatt(score: s, wahl: h, breite: breite, sp: sp, optionen: .init()) }
+        return satz
+    }
+}
+
 /// Notenanfang als Titelbild eines Stücks.
 struct Incipit: View {
     let score: Score
@@ -629,7 +682,7 @@ struct Incipit: View {
                 let erster = score.events.first { !$0.n.isEmpty && (hand ?? wahl).enthaelt($0.h) }?.t ?? 0
                 s.zeichnen(ctx, breite: size.width, strichX: s.kopfBreite + 0.9 * s.sp, pos: Double(erster), stand: [], inline: true)
             }
-            .onAppear { if satz == nil { satz = Satz(score: score.anfang(8), wahl: hand ?? wahl, hoehe: g.size.height, maxSp: 11, optionen: .init(finger: false, akkorde: false), kompakt: true) } }
+            .onChange(of: score.id, initial: true) { satz = Satz(score: score.anfang(8), wahl: hand ?? wahl, hoehe: g.size.height, maxSp: 11, optionen: .init(finger: false, akkorde: false), kompakt: true) }
         }
         .accessibilityHidden(true)
     }

@@ -64,6 +64,7 @@ takt: 4/4
 tempo: 54
 tonart: C
 stil: ruhig
+klang: Strings (F3)
 tipp: Verzierungen sind weggelassen.
 A = E5w~(3) | E5e A5s(5) F5(4) D5(2) C5(1) B4(2) C5(3) B4q(2) G4(1) | G5h~(5) G5s E5(4) Bb4(2) A4(1) D5(4) C#5(3) G5(5) F5(4) | F5h~(5) F5s D5(4) A4(2) G4(1) C5(4) B4(3) F5(5) E5(4) | E5q.(3) F#5s(4) G5(5) C5e(1) D5s(2) E5~(3) E5s D5(2) D5 C5(1) | B4s(3) A4(2) A4 C5~(4) C5e B4s(3) A4(2) G4h(1) |
 BASS = C4q(1) B3(2) A3(3) G3(4) | F3q(5) F#3(4) G3(3) F3(4) | E3q(2) D3(3) C#3(4) A2(5) | D3q(2) C3(3) B2(4) G2(5) | C3q(2) B2(3) A2(4) D3(1) | G2h(5) G3(1) |

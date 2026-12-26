@@ -54,6 +54,7 @@ takt: 3/4
 tempo: 84
 tonart: F
 stil: walzer
+klang: Organ (F4)
 auftakt: 1
 R: C4q(1) | F4h(2) A4e(4) F4 | A4h(4) G4q(3) | F4h(2) D4q(1) | C4h(1) C4q | F4h(2) A4e(4) F4 | A4h G4q(3) | C5h.~(5) | C5h A4q(3) |
 R: C5q.(5) A4e(3) C5(5) A4(3) | F4h(1) C4q(1) | D4q.(2) F4e(4) F4 D4 | C4h(1) C4q | F4h(2) A4e(4) F4 | A4h G4q(3) | F4h.~(2) | F4h
@@ -69,6 +70,7 @@ takt: 3/4
 tempo: 88
 tonart: C
 stil: walzer
+klang: Guitar (F4)
 R: G4q.(2) A4e(3) G4q(2) | E4h.(1) | G4q. A4e G4q | E4h. | D5h(5) D5q | B4h.(3) | C5h(4) C5q | G4h.(1) |
 R: A4h(2) A4q | C5q.(4) B4e A4q | G4q.(2) A4e G4q | E4h.(1) | A4h(2) A4q | C5q.(4) B4e A4q | G4q.(2) A4e G4q | E4h.(1) |
 R: D5h(4) D5q | F5q.(5) D5e(3) B4q(1) | C5h.(2) | E5h.(4) | C5q(5) G4(2) E4(1) | G4q.(4) F4e(3) D4q(1) | C4h.~(1) | C4h.
@@ -84,6 +86,7 @@ takt: 6/8
 tempo: 78
 tonart: Am
 stil: folk
+klang: Guitar (F4)
 auftakt: 0.5
 tipp: Einfache Fassung mit geraden Achteln.
 A = C5q(3) D5e(4) E5e(5) F5 E5 | D5q(4) B4e(2) G4(1) A4 B4 | C5q(3) A4e(1) A4 G#4 A4 | B4q(3) G#4e(2) E4q(1) A4e(1) |
@@ -102,6 +105,7 @@ takt: 3/4
 tempo: 104
 tonart: Dm
 stil: folk
+klang: Guitar (F4)
 tipp: Vorzeichen: B. In Takt 7 steht ein H.
 R: D4h(1) D4q | A4h(5) A4q | E4q.(2) F4e(3) E4q(2) | D4h.(1) | rq A4q(2) C5(4) | D5h(5) C5q(4) | A4q(2) B4(3) G4(1) | A4h.(2) | rh D5q(5) |
 R: D5h D5q | C5h(4) A4q(2) | A4q(5) G4(4) F4(3) | E4q(2) C4h(1) | D4h(1) A4q(5) | G4h(4) F4q(3) | E4q(2) D4(1) C4(1) | D4h.~(2) | D4h.
@@ -117,6 +121,7 @@ takt: 3/4
 tempo: 116
 tonart: Em
 stil: folk
+klang: Organ (F4)
 auftakt: 1
 tipp: Links wandert der Bass Takt für Takt.
 R: B3q(1) | E4h(1) F#4q(2) | G4h(3) A4q(4) | B4h(5) G4q(3) | E4h(1) B4q(5) | E5h(5) B4q(2) | D5h(4) B4e(2) A4(1) | B4h.~(2) | B4h B4q |

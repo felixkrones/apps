@@ -9,8 +9,9 @@ final class Klang {
     private let hall = AVAudioUnitReverb()
     private let bandMix = AVAudioMixerNode(), klavierMix = AVAudioMixerNode()
     private let lade = DispatchQueue(label: "klang.laden", qos: .userInitiated)
-    private var mikrofon = false
-    private var zuhoerer: ((AVAudioPCMBuffer) -> Void)?
+    private var zuhoerer: [String: (AVAudioPCMBuffer) -> Void] = [:]      // nur auf der Lade-Queue
+    private var empfaenger: [(AVAudioPCMBuffer) -> Void] = []             // dieselben für den Tonthread
+    private let schloss = NSLock()
 
     var bandLautstaerke: Float = 0.7 { didSet { bandMix.outputVolume = bandLautstaerke } }
     var klavierLautstaerke: Float = 0.9 { didSet { klavierMix.outputVolume = klavierLautstaerke } }
@@ -49,31 +50,42 @@ final class Klang {
     private func anwerfen() {
         let s = AVAudioSession.sharedInstance()
         do {
-            if mikrofon { try s.setCategory(.playAndRecord, mode: .measurement, options: [.defaultToSpeaker, .allowBluetoothA2DP]) }
+            if !zuhoerer.isEmpty { try s.setCategory(.playAndRecord, mode: .measurement, options: [.defaultToSpeaker, .allowBluetoothA2DP]) }
             else { try s.setCategory(.playback) }
             try? s.setPreferredIOBufferDuration(0.005)
             try s.setActive(true)
             if programm[.klavier] == nil { laden(.klavier, 0) }
             if !engine.isRunning {
-                if let h = zuhoerer {
+                if !zuhoerer.isEmpty {
                     let ein = engine.inputNode
                     ein.removeTap(onBus: 0)
-                    if ein.inputFormat(forBus: 0).sampleRate > 0 { ein.installTap(onBus: 0, bufferSize: 1024, format: nil) { buf, _ in h(buf) } }
+                    if ein.inputFormat(forBus: 0).sampleRate > 0 {
+                        ein.installTap(onBus: 0, bufferSize: 1024, format: nil) { [weak self] buf, _ in
+                            guard let self else { return }
+                            for h in self.schloss.withLock({ self.empfaenger }) { h(buf) }
+                        }
+                    }
                 }
                 engine.prepare(); try engine.start()
             }
         } catch { print("Ton konnte nicht gestartet werden:", error) }
     }
 
-    /// Schaltet das Mithören ein (mit Empfänger) oder aus (nil).
-    func mithoeren(_ h: ((AVAudioPCMBuffer) -> Void)?) {
+    /// Schaltet das Mikrofon für einen Zuhörer ein (mit Empfänger) oder aus (nil). Tonerkennung und Sprachsteuerung teilen es sich.
+    func mithoeren(_ wer: String, _ h: ((AVAudioPCMBuffer) -> Void)?) {
         lade.async { [self] in
+            let vorher = !zuhoerer.isEmpty
+            zuhoerer[wer] = h
+            schloss.withLock { empfaenger = Array(zuhoerer.values) }
+            guard vorher == zuhoerer.isEmpty else { return }
             engine.stop()
-            if zuhoerer != nil { engine.inputNode.removeTap(onBus: 0) }
-            zuhoerer = h; mikrofon = h != nil
+            if vorher { engine.inputNode.removeTap(onBus: 0) }
             anwerfen()
         }
     }
+
+    /// Meldet sich auf dem Hauptthread, wenn alle laufenden Umstellungen am Ton fertig sind.
+    func bereit(_ f: @escaping () -> Void) { lade.async { DispatchQueue.main.async(execute: f) } }
 
     private func laden(_ k: Kanal, _ p: Int) {
         guard programm[k] != p, let url = Bundle.main.url(forResource: "GeneralUser-GS", withExtension: "sf2") else { return }
@@ -85,11 +97,12 @@ final class Klang {
         } catch { print("Instrument fehlt:", k, p, error) }
     }
 
-    /// Lädt die Instrumente für einen Stil und meldet sich auf dem Hauptthread zurück.
-    func vorbereiten(_ stil: String, fertig: @escaping () -> Void) {
+    /// Lädt die Instrumente für ein Stück und meldet sich auf dem Hauptthread zurück.
+    func vorbereiten(_ stil: String, klang: String?, fertig: @escaping () -> Void) {
         start()
         lade.async { [self] in
             let b = Band.besetzung(stil)
+            laden(.klavier, Band.instrument(klang))
             laden(.flaeche, b.flaeche); laden(.bass, b.bass); laden(.zupf, b.zupf); laden(.schlagzeug, b.kit)
             DispatchQueue.main.async(execute: fertig)
         }
@@ -102,6 +115,10 @@ final class Klang {
     func aus(_ k: Kanal, _ p: Int) {
         guard engine.isRunning, (0...127).contains(p) else { return }
         sampler[k]!.stopNote(UInt8(p), onChannel: 0)
+    }
+    func pedal(_ unten: Bool) {
+        guard engine.isRunning else { return }
+        sampler[.klavier]!.sendController(64, withValue: unten ? 127 : 0, onChannel: 0)
     }
     func klick(betont: Bool) {
         an(.schlagzeug, betont ? 76 : 77, betont ? 100 : 74)

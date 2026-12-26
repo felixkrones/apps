@@ -5,6 +5,8 @@ Aufruf:  python3 tools/build_songs.py
 Format:  Tonname (englisch, B = deutsches H) + Oktave + Länge (w h q e s), '.' = punktiert,
          't' = Triole, '~' = Haltebogen, (n) = Finger, [..] = Akkord, r = Pause, '-' = ganze Pause.
          Die Länge gilt weiter, bis eine neue kommt. {NAME} setzt einen oben definierten Baustein ein.
+Pedal:   'pedal: akkord' wechselt mit jedem Akkord, 'pedal: takt' mit jedem Takt, 'pedal: bass' mit jedem Ton links,
+         'pedal: links' hält je Takt, solange links etwas klingt. 'P: x . . - | ...' schreibt es aus: x treten, . halten, - oben.
 """
 import json, re, sys, glob, os
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -148,6 +150,7 @@ def build(song):
                     chords.append(dict(t=p, d=k * unit, s=s, r=r, i=list(iv)))
                 p += k * unit
     ev.sort(key=lambda e: (e['t'], e['h'] == 'L'))
+    ped = pedal(song, bars, ev, chords, name)
     # Melodie gegen Akkord: grober Plausibilitätstest für lange Töne
     for e in ev:
         if e['h'] == 'R' and e['n'] and e['d'] >= 2 * Q:
@@ -156,10 +159,35 @@ def build(song):
                     top = e['n'][-1]['p'] % 12
                     tones = {(c['r'] + i) % 12 for i in c['i']}
                     if top not in tones: print(f'  Hinweis {name}: langer Ton {e["n"][-1]["s"]} über {c["s"]} bei Takt {next(i for i,b in enumerate(bars) if b[0]<=e["t"]<b[0]+b[1])}')
-    return dict(id=name, title=song['titel'], composer=song['komponist'], category=song['kategorie'],
+    out = dict(id=name, title=song['titel'], composer=song['komponist'], category=song['kategorie'],
                 level=int(song['stufe']), num=num, den=den, tempo=float(song['tempo']), fifths=fifths,
                 minor=key in MIN, pickup=pick, style=song['stil'], tip=song.get('tipp', ''),
                 bars=bars, events=ev, chords=chords)
+    if ped: out['pedal'] = ped
+    if 'klang' in song: out['klang'] = song['klang']
+    return out
+
+
+def pedal(song, bars, ev, chords, name):
+    """Abschnitte [treten, loslassen] in Ticks."""
+    art, ende = song.get('pedal'), bars[-1][0] + bars[-1][1]
+    links = [e for e in ev if e['h'] == 'L' and e['n'] and not all(n.get('x', 0) & 2 for n in e['n'])]
+    if 'P' in song:
+        pb = [b.split() for b in song['P'].strip().rstrip('|').split('|')]
+        if len(pb) != len(bars): errors.append(f'{name}: {len(pb)} Pedaltakte statt {len(bars)}')
+        out = []
+        for (t, d), zeichen in zip(bars, pb):
+            for i, z in enumerate(zeichen):
+                a, e = t + d * i // len(zeichen), t + d * (i + 1) // len(zeichen)
+                if z == 'x': out.append([a, e])
+                elif z == '.' and out and out[-1][1] == a: out[-1][1] = e
+        return out
+    if art is None: return None
+    if art == 'links':
+        im = [[e for e in links if t <= e['t'] < t + d] for t, d in bars]
+        return [[g[0]['t'], max(e['t'] + e['d'] for e in g)] for g in im if g]
+    start = dict(akkord=[c['t'] for c in chords], takt=[b[0] for b in bars], bass=[e['t'] for e in links])[art]
+    return [[a, b] for a, b in zip(start, start[1:] + [ende])]
 
 
 def read(path):
@@ -173,7 +201,7 @@ def read(path):
         if m and cur is not None and m.group(1) not in cur: cur['macros'][m.group(1)] = m.group(2); continue
         k, v = line.split(':', 1); k, v = k.strip(), v.strip()
         if k == 'id': cur = dict(id=v, macros={}); songs.append(cur)
-        elif k in 'RLC' and k in cur: cur[k] += ' ' + v
+        elif k in 'RLCP' and k in cur: cur[k] += ' ' + v
         else: cur[k] = v
     return songs
 
