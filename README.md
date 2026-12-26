@@ -31,4 +31,4 @@ Ideas, bug reports and pull requests are welcome. Please read [CONTRIBUTING.md](
 
 [MIT](LICENSE), except for the third-party parts listed in [THIRD_PARTY.md](THIRD_PARTY.md).
 
-Made by [Felix Krones](https://www.felixkrones.de).
+Made by [Felix Krones](https://felixkrones.de).
