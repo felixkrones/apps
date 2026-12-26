@@ -10,6 +10,7 @@ final class Studio: ObservableObject {
     @AppStorage("metronom") var metronom = false
     @AppStorage("begleitung") var begleitung = true
     @AppStorage("andereHand") var andereHand = false
+    @AppStorage("andereHandLaut") var andereHandLaut = 0.8 { didSet { Klang.shared.andereHandLautstaerke = Float(andereHandLaut) } }
     @AppStorage("bandLaut") var bandLaut = 0.7 { didSet { Klang.shared.bandLautstaerke = Float(bandLaut) } }
     @AppStorage("mikrofon") var mikrofonWunsch = true
     @AppStorage("umblaettern") var umblaettern = true
@@ -38,6 +39,7 @@ final class Studio: ObservableObject {
         midi.beiPedal = { [weak self] unten in self?.beiPedal?(unten) }
         mikro.beiTaste = { [weak self] p, v in if self?.vorleser.spricht == false { self?.beiTaste?(p, v, false) } }      // die eigene Stimme ist kein Klavier
         Klang.shared.bandLautstaerke = Float(bandLaut)
+        Klang.shared.andereHandLautstaerke = Float(andereHandLaut)
     }
 
     /// Ohne angeschlossenes Klavier hört die App über das Mikrofon mit.

@@ -325,7 +325,7 @@ final class Practice {
         }
         while ai < auto.count, Double(auto[ai].t) <= p, !auto[ai].an || Double(auto[ai].t) < sperre {
             let b = auto[ai]; ai += 1
-            if b.an { klang?.an(.klavier, b.p, b.v); if e.modus == .anhoeren { gedrueckt[b.p] = true } }
+            if b.an { if e.modus == .anhoeren { klang?.an(.klavier, b.p, b.v); gedrueckt[b.p] = true } else { klang?.andereHand(b.p) } }
             else { klang?.aus(.klavier, b.p); if e.modus == .anhoeren { gedrueckt[b.p] = nil } }
         }
         while pi < autoPedal.count, Double(autoPedal[pi].t) <= p { klang?.pedal(autoPedal[pi].an); pi += 1 }

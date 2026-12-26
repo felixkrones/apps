@@ -14,6 +14,8 @@ final class Klang {
     private let schloss = NSLock()
 
     var bandLautstaerke: Float = 0.7 { didSet { bandMix.outputVolume = bandLautstaerke } }
+    /// So laut spielt die App die andere Hand mit, von 0 bis 1.
+    var andereHandLautstaerke: Float = 0.8
     var klavierLautstaerke: Float = 0.9 { didSet { klavierMix.outputVolume = klavierLautstaerke } }
 
     /// Verzögerung zwischen Auslösen und Hören in Sekunden (bei Bluetooth-Ton spürbar).
@@ -112,6 +114,8 @@ final class Klang {
         guard engine.isRunning, (0...127).contains(p) else { return }
         sampler[k]!.startNote(UInt8(p), withVelocity: UInt8(max(1, min(127, v))), onChannel: 0)
     }
+    /// Lauter heißt hier auch heller angeschlagen, so sind tiefe Töne über den Lautsprecher besser zu hören.
+    func andereHand(_ p: Int) { if andereHandLautstaerke > 0 { an(.klavier, p, 30 + Int(97 * andereHandLautstaerke)) } }
     func aus(_ k: Kanal, _ p: Int) {
         guard engine.isRunning, (0...127).contains(p) else { return }
         sampler[k]!.stopNote(UInt8(p), onChannel: 0)

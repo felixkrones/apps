@@ -586,15 +586,20 @@ struct SpielOptionen: View {
             if !nurNoten {
                 Divider()
                 Toggle("Begleitband", isOn: $studio.begleitung)
-                HStack(spacing: 14) {
-                    Text("Lautstärke der Band").fixedSize()
-                    Slider(value: $studio.bandLaut, in: 0...1).accessibilityLabel("Lautstärke der Band")
-                }
-                .disabled(!studio.begleitung).opacity(studio.begleitung ? 1 : 0.4)
+                regler("Lautstärke der Band", $studio.bandLaut, an: studio.begleitung)
                 Toggle("Andere Hand mitspielen lassen", isOn: $studio.andereHand)
+                regler("Lautstärke der anderen Hand", $studio.andereHandLaut, an: studio.andereHand)
                 Toggle("Metronom", isOn: $studio.metronom)
             }
         }
         .font(.ui(17)).tint(Farbe.tinte)
+    }
+
+    private func regler(_ name: String, _ wert: Binding<Double>, an: Bool) -> some View {
+        HStack(spacing: 14) {
+            Text(name).fixedSize()
+            Slider(value: wert, in: 0...1).accessibilityLabel(name)
+        }
+        .disabled(!an).opacity(an ? 1 : 0.4)
     }
 }
