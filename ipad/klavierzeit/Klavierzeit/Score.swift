@@ -191,6 +191,7 @@ struct Schritt: Codable, Equatable {
     var modus: String?
     var pedal: Bool?
     var nurToene: Bool?       // erst einmal ohne Rhythmus
+    var tipp: String?         // statt des Tipps vom Stück
     var tempo: Int?
     var von: Int?
     var bis: Int?

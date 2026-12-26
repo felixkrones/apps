@@ -2,15 +2,6 @@ import AVFoundation
 import Speech
 import SwiftUI
 
-extension Schritt {
-    /// Was die App zu Beginn des Schritts vorliest.
-    func ansage(_ stueck: Score?) -> String {
-        if art == "info" { return "\(titel). \(text ?? "")" }
-        let tipp = nurToene == true ? Score.ohneRhythmus : art == "tasten" ? "" : stueck?.tip ?? ""
-        return "\((modus == "vorspielen" ? Modus.vorspielen : .ueben).name): \(titel). \(tipp)".trimmingCharacters(in: .whitespaces)
-    }
-}
-
 /// Liest Texte mit der besten deutschen Stimme vor, die auf dem iPad geladen ist.
 final class Vorleser: NSObject, AVSpeechSynthesizerDelegate {
     private let synth = AVSpeechSynthesizer()

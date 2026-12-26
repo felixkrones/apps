@@ -78,7 +78,7 @@ struct LektionsAblauf: View {
             studio.sprache.setzen((n.map { n in [.haupt("Nächste Lektion") { ende(n) }] } ?? []) + [.init(worte: ["fertig"]) { ende(nil) }])
         } else if lektion.schritte[i].art == "info" {
             let s = lektion.schritte[i]
-            if studio.vorlesen { studio.vorleser.lesen(s.ansage(nil)) }
+            if studio.vorlesen { studio.vorleser.lesen(lektion.ansage(i, nil)) }
             studio.sprache.setzen([.haupt("Verstanden") { weiter() }] + (i > 0 ? [.init(worte: ["zurück"]) { i -= 1 }] : []))
         }
     }
@@ -92,13 +92,15 @@ struct LektionsAblauf: View {
         let w = i + 1 < lektion.schritte.count ? "Weiter" : "Lektion abschließen"
         if s.art == "tasten" {
             return Auftrag(score: .uebung(titel: s.titel, noten: s.noten ?? [60], hand: s.hand == "L" ? .links : .rechts, anzahl: s.anzahl ?? 8),
-                           hand: s.hand == "L" ? .links : .rechts, titel: s.titel, stelle: stelle, ansage: s.ansage(nil), weiter: w)
+                           hand: s.hand == "L" ? .links : .rechts, titel: lektion.ueberschrift(i, nil), stelle: stelle, ansage: lektion.ansage(i, nil), weiter: w)
         }
         guard let id = s.song, var score = bib.song(id) else { return nil }
+        if let t = s.tipp { score.tip = t }
+        let titel = lektion.ueberschrift(i, score), ansage = lektion.ansage(i, score)
         var b = s.von.flatMap { v in s.bis.map { v...$0 } }
         if s.nurToene == true { score = score.takte(b ?? 0...(score.bars.count - 1)).nurToene(s.hand == "L" ? .links : .rechts); b = nil }
         return Auftrag(score: score, modus: s.modus == "vorspielen" ? .vorspielen : .ueben, hand: HandWahl(rawValue: s.hand) ?? .beide,
-                       tempo: s.tempo ?? 100, bereich: b, titel: s.titel, stelle: stelle, ansage: s.ansage(score), weiter: w, pedal: s.pedal ?? false)
+                       tempo: s.tempo ?? 100, bereich: b, titel: titel, stelle: stelle, ansage: ansage, weiter: w, pedal: s.pedal ?? false)
     }
 
     private var stelle: Stelle { .init(lektion: lektion, nr: i) { studio.vorleser.stopp(); i = $0 } }
@@ -178,6 +180,40 @@ struct LektionsAblauf: View {
     }
 }
 
+/// Wie die Schritte überall heißen: in der Liste, oben im Schritt und beim Vorlesen.
+extension Lektion {
+    /// Hand und Takte, zum Beispiel "beide Hände, Takte 1 bis 8".
+    private func umfang(_ k: Int, _ stueck: Score?) -> String {
+        let s = schritte[k], hand = s.hand == "R" ? "rechte Hand" : s.hand == "L" ? "linke Hand" : "beide Hände"
+        if let stueck, let a = s.von, let b = s.bis { return "\(hand), Takte \(stueck.nummer(a)) bis \(stueck.nummer(b))" }
+        let inTeilen = schritte.contains { $0.art == "spiel" && $0.song == s.song && $0.von != nil }
+        return s.art == "spiel" && inTeilen ? hand + ", ganzes Stück" : hand
+    }
+
+    /// Was zu tun ist, zum Beispiel "Üben, beide Hände, Takte 1 bis 8".
+    func aufgabe(_ k: Int, _ stueck: Score?) -> String {
+        let s = schritte[k]
+        if s.art == "info" { return "Erklärung" }
+        let art = s.art == "tasten" ? "Tasten finden" : s.modus == "vorspielen" ? Modus.vorspielen.name + (s.tempo.map { $0 == 100 ? "" : " (\($0) %)" } ?? "") : Modus.ueben.name
+        return art + ", " + umfang(k, stueck)
+    }
+
+    /// Zum Beispiel "Jingle Bells: Rechte Hand". Heißt die Lektion schon wie ihr einziges Stück, reicht "Rechte Hand".
+    func ueberschrift(_ k: Int, _ stueck: Score?) -> String {
+        let s = schritte[k], u = umfang(k, stueck), gross = u.prefix(1).uppercased() + u.dropFirst()
+        let einStueck = Set(schritte.filter { $0.art == "spiel" }.map(\.song)).count == 1
+        if s.art == "spiel", einStueck, let wort = s.titel.split(separator: " ").first, titel.contains(wort) { return gross }
+        return s.titel + ": " + gross
+    }
+
+    /// Was die App zu Beginn des Schritts vorliest.
+    func ansage(_ k: Int, _ stueck: Score?) -> String {
+        let s = schritte[k]
+        if s.art == "info" { return "\(s.titel). \(s.text ?? "")" }
+        return "\(s.titel). \(aufgabe(k, stueck)). \(s.nurToene == true ? Score.ohneRhythmus : stueck?.tip ?? "")".trimmingCharacters(in: .whitespaces)
+    }
+}
+
 /// Wo man in einer Lektion gerade ist, und der Weg zu einem anderen Schritt.
 struct Stelle {
     var lektion: Lektion
@@ -241,7 +277,7 @@ struct SchrittListe: View {
             Image(systemName: lektion.schritte[k].art == "info" ? "book" : "pianokeys").font(.ui(21)).foregroundStyle(Farbe.tinte).frame(width: 32).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 1) {
                 Text(lektion.schritte[k].titel).font(.titel(19)).foregroundStyle(Farbe.tinte)
-                Text(beschreibung(lektion.schritte[k])).font(.ui(15)).foregroundStyle(Farbe.tinteLeise)
+                Text(lektion.aufgabe(k, lektion.schritte[k].song.flatMap(bib.song))).font(.ui(15)).foregroundStyle(Farbe.tinteLeise)
             }
             .lineLimit(1)
             Spacer(minLength: 0)
@@ -250,18 +286,5 @@ struct SchrittListe: View {
         .frame(height: 62)
         .overlay(alignment: .top) { if k > 0 { Rectangle().fill(Farbe.tinte.opacity(0.12)).frame(height: 1) } }
         .padding(.horizontal, 24).background(k == aktuell ? Farbe.einband.opacity(0.5) : .clear).contentShape(Rectangle())
-    }
-
-    /// Was in dem Schritt zu tun ist, zum Beispiel "Üben, beide Hände, Takte 1 bis 8".
-    private func beschreibung(_ s: Schritt) -> String {
-        if s.art == "info" { return "Erklärung" }
-        if s.art == "tasten" { return "Tasten finden" }
-        var t = [(s.modus == "vorspielen" ? Modus.vorspielen : .ueben).name]
-        if let song = s.song.flatMap(bib.song) {
-            if song.haende.count > 1 { t.append(s.hand == "R" ? "rechte Hand" : s.hand == "L" ? "linke Hand" : "beide Hände") }
-            if let a = s.von, let b = s.bis, !s.titel.contains("Takte") { t.append("Takte \(song.nummer(a)) bis \(song.nummer(b))") }
-        }
-        if let p = s.tempo, p != 100 { t.append("\(p) % Tempo") }
-        return t.joined(separator: ", ")
     }
 }

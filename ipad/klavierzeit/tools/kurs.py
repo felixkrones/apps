@@ -19,13 +19,14 @@ def tasten(titel, noten, hand='R', anzahl=8):
     return dict(art='tasten', titel=titel, noten=noten, hand=hand, anzahl=anzahl)
 
 
-def spiel(song, modus='ueben', hand='B', von=None, bis=None, tempo=100, titel=None, pedal=False, toene=False):
+def spiel(song, modus='ueben', hand='B', von=None, bis=None, tempo=100, titel=None, pedal=False, toene=False, tipp=None):
     s = songs[song]
     has = {e['h'] for e in s['events']}
     assert hand == 'B' or hand in has, (song, hand)
     n = len(s['bars'])
     d = dict(art='spiel', song=song, modus=modus, hand=hand, tempo=tempo, titel=titel or s['title'])
     if toene: d['nurToene'] = True
+    if tipp is not None: d['tipp'] = tipp      # ersetzt den Tipp des Stücks
     if pedal: assert s.get('pedal'), song; d['pedal'] = True
     if von is not None: assert 0 <= von <= bis < n, song; d.update(von=von, bis=bis)
     return d
@@ -43,13 +44,13 @@ kurs = [
    info('Zwei Tasten mehr', 'Jetzt kommen F und G dazu. Die Hand bleibt liegen, jeder Finger hat genau eine Taste.', [60, 62, 64, 65, 67], [1, 2, 3, 4, 5]),
    tasten('Finde F und G', [60, 64, 65, 67], anzahl=10),
    spiel('fuenf-toene', 'ueben', 'R'),
-   spiel('erste-lichter', 'ueben', 'R', 0, 7),
+   spiel('erste-lichter', 'ueben', 'R'),
    spiel('erste-lichter', 'vorspielen', 'R')]),
   dict(id='l13', titel='Ode an die Freude', schritte=[
    info('Melodie mit fünf Fingern', 'Die Melodie braucht nur die fünf Tasten, die du schon kennst. Erst vier Takte, dann das Ganze mit Orchester.', [60, 62, 64, 65, 67], [1, 2, 3, 4, 5]),
    info('Fingersatz und Akkordsymbole', 'Die kleinen Zahlen sind der Fingersatz: Sie sagen, welcher Finger spielt, vom Daumen (1) bis zum kleinen Finger (5). Die Buchstaben darüber sind Akkordsymbole: Sie nennen die Harmonie, die zum Takt passt. Die spielt vorerst die Band. Beides kannst du beim Spielen oben rechts ausblenden.', song='ode-kurz', bis=1),
-   spiel('ode-kurz', 'ueben', 'R', 0, 3, titel='Ode, Takte 1 bis 4'),
-   spiel('ode-kurz', 'ueben', 'R', 4, 7, titel='Ode, Takte 5 bis 8'),
+   spiel('ode-kurz', 'ueben', 'R', 0, 3),
+   spiel('ode-kurz', 'ueben', 'R', 4, 7),
    spiel('ode-kurz', 'vorspielen', 'R', tempo=80),
    spiel('ode-kurz', 'vorspielen', 'R')]),
   dict(id='l14', titel='Achtel und Jingle Bells', schritte=[
@@ -58,32 +59,32 @@ kurs = [
    spiel('achtel', 'ueben', 'R', titel='Achtel im Anlauf, nur Viertel', toene=True),
    spiel('achtel', 'ueben', 'R'),
    spiel('achtel', 'vorspielen', 'R', tempo=80),
-   spiel('jingle-bells', 'ueben', 'R', 0, 7),
+   spiel('jingle-bells', 'ueben', 'R'),
    spiel('jingle-bells', 'vorspielen', 'R', tempo=80)]),
   dict(id='l15', titel='When the Saints', schritte=[
-   info('Pausen zählen mit', 'Fast jede Zeile beginnt mit einer Pause auf der Eins. Zähle die Eins mit und steig auf der Zwei ein.'),
-   spiel('saints', 'ueben', 'R', 0, 7),
-   spiel('saints', 'vorspielen', 'R', tempo=80),
-   spiel('largo', 'ueben', 'R', 0, 7, titel='Largo, erster Teil')]),
+   info('Pausen zählen mit', 'In "When the Saints" beginnt fast jede Zeile mit einer Pause auf der Eins. Zähle die Eins mit und steig auf der Zwei ein.'),
+   spiel('saints', 'ueben', 'R', titel='When the Saints', tipp=''),
+   spiel('saints', 'vorspielen', 'R', tempo=80, titel='When the Saints', tipp=''),
+   spiel('largo', 'ueben', 'R', 0, 7, titel='Largo')]),
  ]),
  dict(titel='Die linke Hand', text='Bass, dann beide Hände', lektionen=[
   dict(id='l21', titel='Links findet ihren Platz', schritte=[
    info('Gespiegelt', 'Links liegt der kleine Finger auf dem C, eine Oktave unter dem mittleren C. Der Daumen liegt auf dem G.', [48, 50, 52, 53, 55], [5, 4, 3, 2, 1], 'L'),
    info('Zwei Schlüssel, zwei Hände', 'Oben steht der Violinschlüssel, meist für die rechte Hand. Sein Bogen umkreist die Linie des G. Unten steht der Bassschlüssel, meist für die linke Hand. Seine zwei Punkte zeigen die Linie des F. Das mittlere C liegt genau zwischen beiden Systemen.', hand='B', song='ode', bis=1),
-   tasten('Finde die Tasten links', [48, 50, 52, 53, 55], 'L', 10),
+   tasten('Finde C bis G', [48, 50, 52, 53, 55], 'L', 10),
    spiel('bass-links', 'ueben', 'L'),
    spiel('bass-links', 'vorspielen', 'L')]),
   dict(id='l22', titel='Hand in Hand', schritte=[
-   info('Beide Hände', 'Lies von unten nach oben: Was untereinander steht, klingt gleichzeitig. Im Üben-Modus wartet die App, bis alle Tasten stimmen.'),
+   info('Erst einzeln, dann zusammen', 'Du übst zuerst die rechte Hand, dann die linke, dann beide. Lies dabei von unten nach oben: Was untereinander steht, klingt gleichzeitig. Im Üben-Modus wartet die App, bis alle Tasten stimmen.'),
    spiel('hand-in-hand', 'ueben', 'R'),
    spiel('hand-in-hand', 'ueben', 'L'),
    spiel('hand-in-hand', 'ueben', 'B'),
    spiel('hand-in-hand', 'vorspielen', 'B', tempo=80)]),
   dict(id='l23', titel='Ode mit beiden Händen', schritte=[
-   info('So übst du am besten', 'Erst jede Hand allein, dann beide zusammen. Spiel so langsam, dass keine Fehler passieren, denn auch Fehler prägen sich ein. Klappt eine Stelle dreimal hintereinander, mach das Tempo etwas höher. Zehn Minuten am Tag bringen mehr als eine Stunde am Sonntag.'),
-   spiel('ode', 'ueben', 'L', 0, 7, titel='Ode, linke Hand'),
-   spiel('ode', 'ueben', 'B', 0, 7, titel='Ode, beide Hände, Takte 1 bis 8'),
-   spiel('ode', 'ueben', 'B', 8, 15, titel='Ode, beide Hände, Takte 9 bis 16'),
+   info('So übst du am besten', 'Den Anfang der rechten Hand kennst du schon, neu ist die linke. Spiel so langsam, dass keine Fehler passieren, denn auch Fehler prägen sich ein. Klappt eine Stelle dreimal hintereinander, mach das Tempo etwas höher. Zehn Minuten am Tag bringen mehr als eine Stunde am Sonntag.'),
+   spiel('ode', 'ueben', 'L', 0, 7, tipp=''),
+   spiel('ode', 'ueben', 'B', 0, 7, tipp=''),
+   spiel('ode', 'ueben', 'B', 8, 15),
    spiel('ode', 'vorspielen', 'B', tempo=70)]),
  ]),
  dict(titel='Akkorde und Pop', text='Vier Griffe für die meisten Popsongs', lektionen=[
@@ -96,19 +97,19 @@ kurs = [
   dict(id='l32', titel='Vier Akkorde', schritte=[
    info('Links der Grundton', 'Die linke Hand spielt nur den Ton, nach dem der Akkord heißt. Daumen auf C, dann G, A und F darunter.', [41, 43, 45, 48], [5, 4, 3, 1], 'L'),
    info('Warum gerade diese vier', 'C, G, Am und F gehören alle zur Tonart C-Dur, darum passen sie in jeder Reihenfolge zusammen. Unzählige Popsongs bestehen nur aus diesen vier Akkorden, oft in genau dieser Folge und nur in einer anderen Tonart.', hand='B', song='vier-akkorde', bis=3),
-   spiel('vier-akkorde', 'ueben', 'L', 0, 7),
-   spiel('vier-akkorde', 'ueben', 'B', 0, 7),
+   spiel('vier-akkorde', 'ueben', 'L', tipp=''),
+   spiel('vier-akkorde', 'ueben', 'B'),
    spiel('vier-akkorde', 'vorspielen', 'B')]),
   dict(id='l33', titel='Akkorde zerlegen', schritte=[
    info('Nacheinander statt gleichzeitig', 'Dieselben Griffe, aber Ton für Ton. Die Hand hält die Form, nur die Finger tippen.', [60, 64, 69], [1, 2, 5]),
    spiel('nachtzug', 'ueben', 'R', 0, 3, titel='Nachtzug, nur Viertel', toene=True),
    spiel('nachtzug', 'ueben', 'R', 0, 7),
-   spiel('nachtzug', 'ueben', 'B', 0, 7),
+   spiel('nachtzug', 'ueben', 'B'),
    spiel('nachtzug', 'vorspielen', 'B', tempo=80)]),
   dict(id='l34', titel='Weite', schritte=[
    info('Melodie mit Bass', 'Rechts wandert der Daumen auf das G. Links reicht ein Ton pro Takt.', [67, 69, 71, 72, 74], [1, 2, 3, 4, 5]),
-   spiel('weite', 'ueben', 'R', 0, 15),
-   spiel('weite', 'ueben', 'B', 0, 15),
+   spiel('weite', 'ueben', 'R', tipp='Der Daumen liegt auf G.'),
+   spiel('weite', 'ueben', 'B'),
    spiel('weite', 'vorspielen', 'B', tempo=80)]),
  ]),
  dict(titel='Neue Lagen', text='Mehr als fünf Tasten, schwarze Tasten', lektionen=[
@@ -122,12 +123,15 @@ kurs = [
    info('Warum F-Dur ein B braucht', 'Jede Dur-Tonleiter hat dasselbe Muster aus ganzen und halben Schritten. Ab C passt es genau auf die weißen Tasten. Ab F muss der vierte Ton eine Taste tiefer liegen, aus H wird B. So bekommt jede Tonart ihre eigenen Vorzeichen.', [65, 67, 69, 70, 72, 74, 76, 77], [1, 2, 3, 4, 1, 2, 3, 4]),
    tasten('Finde Fis und B', [65, 66, 67, 69, 70], anzahl=10),
    spiel('aura-lee', 'ueben', 'R'),
+   spiel('aura-lee', 'ueben', 'B'),
    spiel('aura-lee', 'vorspielen', 'B', tempo=70)]),
   dict(id='l43', titel='Im Dreivierteltakt', schritte=[
    info('Die zwei Zahlen am Anfang', 'Oben steht, wie viele Schläge ein Takt hat, unten, welche Note einen Schlag bekommt. Bei 3/4 sind es drei Viertel. Betont ist die Eins, wie beim Walzer: Eins, zwei, drei, eins, zwei, drei.', song='rising-sun', von=1, bis=2),
    spiel('amazing-grace', 'ueben', 'R'),
+   spiel('amazing-grace', 'ueben', 'B'),
    spiel('amazing-grace', 'vorspielen', 'B', tempo=70),
-   spiel('rising-sun', 'ueben', 'R'),
+   spiel('rising-sun', 'ueben', 'R', tipp=''),
+   spiel('rising-sun', 'ueben', 'B'),
    spiel('rising-sun', 'vorspielen', 'B', tempo=70)]),
   dict(id='l44', titel='Tonleitern', schritte=[
    info('Das Muster der Dur-Tonleiter', 'Ein halber Schritt führt zur nächsten Taste, ein ganzer zur übernächsten, die schwarzen mitgezählt. Jede Dur-Tonleiter hat dieselbe Folge: Ganz, ganz, halb, ganz, ganz, ganz, halb. Der erste Ton gibt ihr den Namen.', [60, 62, 64, 65, 67, 69, 71, 72], [1, 2, 3, 1, 2, 3, 4, 5]),
@@ -153,14 +157,14 @@ kurs = [
    spiel('vier-akkorde', 'vorspielen', 'B', pedal=True)]),
   dict(id='p3', titel='Pedal im Stück', schritte=[
    info('Mit jedem neuen Bass', 'Zerlegte Akkorde werden mit Pedal zu einem großen Klang. Wechsle immer dann, wenn links ein neuer Ton kommt. Ab jetzt steht das Pedal auch in den Stücken. Ausschalten kannst du es dort oben rechts.'),
-   spiel('nachtzug', 'ueben', 'B', 0, 7, pedal=True),
+   spiel('nachtzug', 'ueben', 'B', pedal=True),
    spiel('nachtzug', 'vorspielen', 'B', tempo=80, pedal=True),
-   spiel('gymnopedie', 'ueben', 'B', 0, 11, pedal=True),
+   spiel('gymnopedie', 'ueben', 'B', pedal=True),
    spiel('gymnopedie', 'vorspielen', 'B', tempo=80, pedal=True)]),
  ]),
  dict(titel='Große Stücke', text='Längere Stücke mit beiden Händen', lektionen=[
   dict(id='l51', titel='Kanon von Pachelbel', schritte=[
-   spiel('kanon', 'ueben', 'L', 0, 3, titel='Kanon, die acht Basstöne'),
+   spiel('kanon', 'ueben', 'L', 0, 3),
    spiel('kanon', 'ueben', 'B', 4, 11, pedal=True),
    spiel('kanon', 'ueben', 'B', 12, 24, pedal=True),
    spiel('kanon', 'vorspielen', 'B', tempo=70, pedal=True)]),
@@ -171,14 +175,14 @@ kurs = [
    spiel('elise', 'ueben', 'B', 9, 21, pedal=True),
    spiel('elise', 'vorspielen', 'B', tempo=70, pedal=True)]),
   dict(id='l53', titel='Regen am Fenster', schritte=[
-   spiel('regen-am-fenster', 'ueben', 'L', 0, 3),
-   spiel('regen-am-fenster', 'ueben', 'B', 4, 11, pedal=True),
-   spiel('regen-am-fenster', 'ueben', 'B', 12, 19, pedal=True),
-   spiel('regen-am-fenster', 'vorspielen', 'B', tempo=70, pedal=True)]),
+   spiel('regen-am-fenster', 'ueben', 'L', 0, 3, tipp=''),
+   spiel('regen-am-fenster', 'ueben', 'B', 4, 11, pedal=True, tipp=''),
+   spiel('regen-am-fenster', 'ueben', 'B', 12, 19, pedal=True, tipp=''),
+   spiel('regen-am-fenster', 'vorspielen', 'B', tempo=70, pedal=True, tipp='')]),
   dict(id='l54', titel='Bachs Präludium', schritte=[
-   spiel('praeludium', 'ueben', 'B', 0, 7, pedal=True),
-   spiel('praeludium', 'ueben', 'B', 8, 18, pedal=True),
-   spiel('praeludium', 'vorspielen', 'B', tempo=60, pedal=True)]),
+   spiel('praeludium', 'ueben', 'B', 0, 7, pedal=True, titel='Präludium in C'),
+   spiel('praeludium', 'ueben', 'B', 8, 18, pedal=True, titel='Präludium in C'),
+   spiel('praeludium', 'vorspielen', 'B', tempo=60, pedal=True, titel='Präludium in C')]),
  ]),
 ]
 for i, k in enumerate(kurs):

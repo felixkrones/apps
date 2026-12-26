@@ -436,6 +436,17 @@ final class Tests: XCTestCase {
         }
     }
 
+    /// Jeder Schritt einer Lektion ist in der Liste eindeutig zu erkennen.
+    func testSchritteHeissenEindeutig() {
+        for l in bib.alleLektionen {
+            let namen = l.schritte.indices.map { l.schritte[$0].titel + "|" + l.aufgabe($0, l.schritte[$0].song.flatMap(bib.song)) }
+            XCTAssertEqual(Set(namen).count, namen.count, "\(l.name): \(namen)")
+        }
+        let l = bib.alleLektionen.first { $0.id == "l23" }!, ode = bib.song("ode")
+        XCTAssertEqual(l.aufgabe(3, ode), "Üben, beide Hände, Takte 9 bis 16"); XCTAssertEqual(l.aufgabe(4, ode), "Im Tempo (70 %), beide Hände, ganzes Stück")
+        XCTAssertEqual(l.ueberschrift(1, ode), "Linke Hand, Takte 1 bis 8"); XCTAssertEqual(bib.alleLektionen[3].ueberschrift(5, bib.song("jingle-bells")), "Jingle Bells: Rechte Hand")
+    }
+
     /// Schritte lassen sich in jeder Reihenfolge machen. Fertig ist die Lektion erst, wenn alle erledigt sind.
     func testSchritteWaehlen() {
         let u = UserDefaults(suiteName: "schritte")!; u.removePersistentDomain(forName: "schritte")
