@@ -49,12 +49,12 @@ final class BlattModell: ObservableObject {
         springen(zu: s.zeilen[ziel * jeSeite].takte.lowerBound)
     }
 
-    /// Eine gespielte Taste: Stelle suchen und, wenn nötig, umblättern.
-    func taste(_ p: Int) {
-        guard let s = satz, let l = leser else { return }
+    /// Eine gespielte Taste: Übungszeit zählen und, wenn gewünscht, die Stelle suchen und umblättern.
+    func taste(_ p: Int, folgen: Bool = true) {
         let jetzt = Date()
         if let v = letzteTaste, jetzt.timeIntervalSince(v) < 8 { gespielt += jetzt.timeIntervalSince(v) }
         letzteTaste = jetzt
+        guard folgen, let s = satz, let l = leser else { return }
         l.hoeren(p); erwartungMerken()
         guard let t = l.takt else { return }
         let z = s.zeile(bei: s.score.bars[t][0])
@@ -65,7 +65,7 @@ final class BlattModell: ObservableObject {
         if neu != seite || vor != vorschau { withAnimation(.easeInOut(duration: 0.25)) { seite = neu; vorschau = vor } }
     }
 
-    func stoppen() { takt = nil; vorschau = false; letzteTaste = nil }
+    func stoppen() { takt = nil; vorschau = false }
     func zeitAbholen() -> Double { defer { gespielt = 0; letzteTaste = nil }; return gespielt }
 }
 

@@ -50,7 +50,7 @@ final class SpielModell: ObservableObject {
         studio.zuhoeren(self) { [weak self] p, v, schirm in
             guard let self else { return }
             if self.blatt {
-                if v > 0, self.studio.umblaettern { DispatchQueue.main.async { self.seiten.taste(p) } }
+                if v > 0 { DispatchQueue.main.async { self.seiten.taste(p, folgen: self.studio.umblaettern) } }
                 return
             }
             self.practice.taste(p, v, echo: schirm, alter: !schirm && self.studio.mikrofonAn ? MikrofonEingang.verzug : 0)
@@ -110,7 +110,7 @@ final class SpielModell: ObservableObject {
     func pause() { practice.pause(); zeitStoppen(); phase = .pause }
     func nochmal() { einrichten(); start() }
 
-    private func zeitStoppen() { 
+    private func zeitStoppen() {
         if let s = seit { bib.geuebt(Date().timeIntervalSince(s)); seit = nil }
         let s = seiten.zeitAbholen(); if s > 0 { bib.geuebt(s) }
     }
@@ -206,35 +206,7 @@ private struct SpielerInhalt: View {
             let blattH = g.size.height - 74 - 78 - klavierH
             VStack(spacing: 0) {
                 kopfzeile.frame(height: 74).background(Farbe.einband)
-                if m.blatt { Notenblatt(b: m.seiten, score: m.score, hand: m.hand) } else {
-                TimelineView(.animation(paused: m.phase != .laeuft)) { _ in
-                    let b = m.practice.bild()
-                    ZStack(alignment: .topLeading) {
-                        Canvas { ctx, size in blatt(ctx, size, b) }
-                        if let n = b.vorzaehler, n > 0, m.phase == .laeuft {
-                            Text("\(n)").font(.titel(150, .bold)).foregroundStyle(Farbe.tinte.opacity(0.85))
-                                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        }
-                    }
-                }
-                .frame(height: blattH)
-                .contentShape(Rectangle())
-                .onTapGesture { if m.phase == .laeuft { m.pause() } }
-                .overlay(alignment: .topLeading) { hinweis }
-                .overlay { ergebnis }
-                .onAppear { setzen(blattH) }
-                .onChange(of: schluessel) { setzen(blattH) }
-                .onChange(of: blattH) { setzen(blattH) }
-                steuerleiste.frame(height: 78).background(Farbe.einband)
-                TimelineView(.animation(paused: m.phase != .laeuft)) { _ in
-                    let b = m.practice.bild()
-                    Canvas { ctx, size in
-                        klaviaturZeichnen(ctx, size, tastatur, hinweise: hinweise(b), gedrueckt: b.gedrueckt, namen: studio.tastennamen)
-                    }
-                }
-                .overlay { TastenBeruehrung(tastatur: tastatur) { p, v in studio.beiTaste?(p, v, true) } }
-                .frame(height: klavierH)
-                }
+                if m.blatt { Notenblatt(b: m.seiten, score: m.score, hand: m.hand) } else { spielflaeche(blattH, klavierH) }
             }
         }
         .ignoresSafeArea(edges: .bottom)
@@ -256,6 +228,36 @@ private struct SpielerInhalt: View {
             }
         }
         #endif
+    }
+
+    @ViewBuilder private func spielflaeche(_ blattH: CGFloat, _ klavierH: CGFloat) -> some View {
+        TimelineView(.animation(paused: m.phase != .laeuft)) { _ in
+            let b = m.practice.bild()
+            ZStack(alignment: .topLeading) {
+                Canvas { ctx, size in blatt(ctx, size, b) }
+                if let n = b.vorzaehler, n > 0, m.phase == .laeuft {
+                    Text("\(n)").font(.titel(150, .bold)).foregroundStyle(Farbe.tinte.opacity(0.85))
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+            }
+        }
+        .frame(height: blattH)
+        .contentShape(Rectangle())
+        .onTapGesture { if m.phase == .laeuft { m.pause() } }
+        .overlay(alignment: .topLeading) { hinweis }
+        .overlay { ergebnis }
+        .onAppear { setzen(blattH) }
+        .onChange(of: schluessel) { setzen(blattH) }
+        .onChange(of: blattH) { setzen(blattH) }
+        steuerleiste.frame(height: 78).background(Farbe.einband)
+        TimelineView(.animation(paused: m.phase != .laeuft)) { _ in
+            let b = m.practice.bild()
+            Canvas { ctx, size in
+                klaviaturZeichnen(ctx, size, tastatur, hinweise: hinweise(b), gedrueckt: b.gedrueckt, namen: studio.tastennamen)
+            }
+        }
+        .overlay { TastenBeruehrung(tastatur: tastatur) { p, v in studio.beiTaste?(p, v, true) } }
+        .frame(height: klavierH)
     }
 
     // MARK: Notenblatt
@@ -314,12 +316,14 @@ private struct SpielerInhalt: View {
             if m.original.istImport { Umschalter(wahl: Binding(get: { m.leicht }, set: { m.fassung($0) }), werte: [(false, "Original"), (true, "Leicht")]) }
             if m.score.haende.count > 1 { Umschalter(wahl: $m.hand, werte: m.score.haende.map { ($0, $0.name) }) }
             Umschalter(wahl: ansicht, werte: Modus.allCases.map { ($0, $0.name) } + (auftrag.weiter == nil ? [(nil, "Noten")] : []))
-            if !m.blatt { Menu {
-                Picker("Tempo", selection: $m.tempo) { ForEach([50, 60, 70, 80, 90, 100, 110], id: \.self) { Text("\($0) %").tag($0) } }
-            } label: {
-                Label("\(m.tempo) %", systemImage: "metronome").font(.ui(17, .medium)).monospacedDigit().foregroundStyle(Farbe.tinte)
-                    .padding(.horizontal, 14).frame(height: 46).background(.white.opacity(0.75), in: RoundedRectangle(cornerRadius: 10))
-            }.accessibilityLabel("Tempo \(m.tempo) Prozent") }
+            if !m.blatt {
+                Menu {
+                    Picker("Tempo", selection: $m.tempo) { ForEach([50, 60, 70, 80, 90, 100, 110], id: \.self) { Text("\($0) %").tag($0) } }
+                } label: {
+                    Label("\(m.tempo) %", systemImage: "metronome").font(.ui(17, .medium)).monospacedDigit().foregroundStyle(Farbe.tinte).lineLimit(1).fixedSize()
+                        .padding(.horizontal, 14).frame(height: 46).background(.white.opacity(0.75), in: RoundedRectangle(cornerRadius: 10))
+                }.accessibilityLabel("Tempo \(m.tempo) Prozent")
+            }
             Button { optionen = true } label: {
                 Image(systemName: "slider.horizontal.3").font(.ui(20, .medium)).foregroundStyle(Farbe.tinte).frame(width: 52, height: 52)
             }.accessibilityLabel("Anzeige und Ton")
@@ -423,7 +427,7 @@ private struct SpielerInhalt: View {
     }
 }
 
-/// Auswahl aus zwei bis drei Möglichkeiten mit großen Flächen.
+/// Auswahl aus wenigen Möglichkeiten mit großen Flächen.
 struct Umschalter<T: Hashable>: View {
     @Binding var wahl: T
     var werte: [(T, String)]
@@ -431,7 +435,7 @@ struct Umschalter<T: Hashable>: View {
         HStack(spacing: 0) {
             ForEach(werte, id: \.0) { w, name in
                 Button { wahl = w } label: {
-                    Text(name).font(.ui(17, wahl == w ? .semibold : .regular)).foregroundStyle(wahl == w ? .white : Farbe.tinte)
+                    Text(name).font(.ui(17, wahl == w ? .semibold : .regular)).foregroundStyle(wahl == w ? .white : Farbe.tinte).lineLimit(1).fixedSize()
                         .padding(.horizontal, 14).frame(height: 46).background(wahl == w ? Farbe.tinte : .clear)
                 }
                 .accessibilityAddTraits(wahl == w ? .isSelected : [])
@@ -447,25 +451,25 @@ struct SpielOptionen: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             if !nurNoten {
-            Text("Tasten zeigen").font(.ui(17, .semibold))
-            Picker("Tasten zeigen", selection: $studio.hilfe) {
-                Text("Immer").tag(0); Text("Nach 3 Sekunden").tag(1); Text("Nie").tag(2)
-            }.pickerStyle(.segmented)
-            Text("Namen auf den Tasten").font(.ui(17, .semibold))
-            Picker("Namen auf den Tasten", selection: $studio.tastennamen) {
-                ForEach(Tastennamen.allCases) { Text($0.rawValue).tag($0) }
-            }.pickerStyle(.segmented)
+                Text("Tasten zeigen").font(.ui(17, .semibold))
+                Picker("Tasten zeigen", selection: $studio.hilfe) {
+                    Text("Immer").tag(0); Text("Nach 3 Sekunden").tag(1); Text("Nie").tag(2)
+                }.pickerStyle(.segmented)
+                Text("Namen auf den Tasten").font(.ui(17, .semibold))
+                Picker("Namen auf den Tasten", selection: $studio.tastennamen) {
+                    ForEach(Tastennamen.allCases) { Text($0.rawValue).tag($0) }
+                }.pickerStyle(.segmented)
             }
             Toggle("Notennamen in den Noten", isOn: $studio.notennamen)
             Toggle("Fingersatz", isOn: $studio.fingersatz)
             Toggle("Akkordsymbole", isOn: $studio.akkorde)
             if !nurNoten {
-            Divider()
-            Toggle("Begleitband", isOn: $studio.begleitung)
-            Toggle("Andere Hand mitspielen lassen", isOn: $studio.andereHand)
-            Toggle("Metronom", isOn: $studio.metronom)
-            HStack { Image(systemName: "speaker.fill"); Slider(value: $studio.bandLaut, in: 0...1); Image(systemName: "speaker.wave.3.fill") }
-                .foregroundStyle(Farbe.tinteLeise).accessibilityLabel("Lautstärke der Begleitung")
+                Divider()
+                Toggle("Begleitband", isOn: $studio.begleitung)
+                Toggle("Andere Hand mitspielen lassen", isOn: $studio.andereHand)
+                Toggle("Metronom", isOn: $studio.metronom)
+                HStack { Image(systemName: "speaker.fill"); Slider(value: $studio.bandLaut, in: 0...1); Image(systemName: "speaker.wave.3.fill") }
+                    .foregroundStyle(Farbe.tinteLeise).accessibilityLabel("Lautstärke der Begleitung")
             }
         }
         .font(.ui(17)).tint(Farbe.tinte)
