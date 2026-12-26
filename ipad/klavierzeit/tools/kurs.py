@@ -129,6 +129,15 @@ kurs = [
    spiel('amazing-grace', 'vorspielen', 'B', tempo=70),
    spiel('rising-sun', 'ueben', 'R'),
    spiel('rising-sun', 'vorspielen', 'B', tempo=70)]),
+  dict(id='l44', titel='Tonleitern', schritte=[
+   info('Das Muster der Dur-Tonleiter', 'Ein halber Schritt führt zur nächsten Taste, ein ganzer zur übernächsten, die schwarzen mitgezählt. Jede Dur-Tonleiter hat dieselbe Folge: Ganz, ganz, halb, ganz, ganz, ganz, halb. Der erste Ton gibt ihr den Namen.', [60, 62, 64, 65, 67, 69, 71, 72], [1, 2, 3, 1, 2, 3, 4, 5]),
+   info('Die häufigsten Dur-Tonleitern', 'Es gibt zwölf, eine ab jeder Taste. Fünf Töne höher kommt ein Kreuz dazu, fünf Töne tiefer ein B.\nOhne Vorzeichen: C-Dur\nMit Kreuz: G-Dur (Fis), D-Dur (Fis, Cis), A-Dur (Fis, Cis, Gis)\nMit B: F-Dur (B), B-Dur (B, Es), Es-Dur (B, Es, As)'),
+   spiel('tonleiter-g', 'ueben', 'R'),
+   spiel('tonleiter-d', 'ueben', 'R'),
+   spiel('tonleiter-f', 'ueben', 'R'),
+   spiel('tonleiter-b', 'ueben', 'R'),
+   info('Zu jedem Dur ein Moll', 'Beginnst du eine Dur-Tonleiter beim sechsten Ton, wird sie zur Moll-Tonleiter. Aus C-Dur wird so a-Moll, aus G-Dur e-Moll und aus B-Dur g-Moll. In vielen Stücken ist der siebte Ton in Moll einen halben Schritt höher, in a-Moll also Gis statt G.', [57, 59, 60, 62, 64, 65, 67, 69], [1, 2, 3, 1, 2, 3, 4, 5]),
+   spiel('tonleiter-am', 'ueben', 'R')]),
  ]),
  dict(titel='Das Pedal', text='Töne verbinden und klingen lassen', lektionen=[
   dict(id='p1', titel='Klingen lassen', schritte=[

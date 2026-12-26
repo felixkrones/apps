@@ -85,6 +85,71 @@ stil: pop
 R: C4q(1) D4(2) E4(3) F4(1) | G4q(2) A4(3) B4(4) C5(5) | C5q(5) B4(4) A4(3) G4(2) | F4q(1) E4(3) D4(2) C4(1) | C4e(1) D4 E4(3) F4(1) G4 A4 B4 C5(5) | C5h(5) G4h(2) | C5e(5) B4 A4 G4 F4(1) E4(3) D4 C4 | C4w(1)
 C: C | F G | Am | F G | C | Am | F G | C
 
+id: tonleiter-g
+titel: Tonleiter G-Dur
+komponist: Übungsstück
+kategorie: Übung
+stufe: 2
+takt: 4/4
+tempo: 80
+tonart: G
+stil: pop
+tipp: Ein Kreuz: Der siebte Ton ist Fis.
+R: G4q(1) A4(2) B4(3) C5(1) | D5q(2) E5(3) F#5(4) G5(5) | G5q(5) F#5(4) E5(3) D5(2) | C5q(1) B4(3) A4(2) G4(1) | G4e(1) A4 B4(3) C5(1) D5 E5 F#5 G5(5) | G5h(5) D5h(2) | G5e(5) F#5 E5 D5 C5(1) B4(3) A4 G4(1) | G4w(1)
+C: G | C D | Em | C D | G | Em | C D | G
+
+id: tonleiter-d
+titel: Tonleiter D-Dur
+komponist: Übungsstück
+kategorie: Übung
+stufe: 2
+takt: 4/4
+tempo: 80
+tonart: D
+stil: pop
+tipp: Zwei Kreuze: Fis und Cis.
+R: D4q(1) E4(2) F#4(3) G4(1) | A4q(2) B4(3) C#5(4) D5(5) | D5q(5) C#5(4) B4(3) A4(2) | G4q(1) F#4(3) E4(2) D4(1) | D4e(1) E4 F#4(3) G4(1) A4 B4 C#5 D5(5) | D5h(5) A4h(2) | D5e(5) C#5 B4 A4 G4(1) F#4(3) E4 D4(1) | D4w(1)
+C: D | G A | Bm | G A | D | Bm | G A | D
+
+id: tonleiter-f
+titel: Tonleiter F-Dur
+komponist: Übungsstück
+kategorie: Übung
+stufe: 2
+takt: 4/4
+tempo: 80
+tonart: F
+stil: pop
+tipp: Ein B: Der vierte Ton ist B. Der Daumen setzt erst nach dem vierten Finger unter.
+R: F4q(1) G4(2) A4(3) Bb4(4) | C5q(1) D5(2) E5(3) F5(4) | F5q(4) E5(3) D5(2) C5(1) | Bb4q(4) A4(3) G4(2) F4(1) | F4e(1) G4 A4 Bb4(4) C5(1) D5 E5 F5(4) | F5h(4) C5h(1) | F5e(4) E5 D5 C5(1) Bb4(4) A4 G4 F4(1) | F4w(1)
+C: F | Bb C | Dm | Bb C | F | Dm | Bb C | F
+
+id: tonleiter-b
+titel: Tonleiter B-Dur
+komponist: Übungsstück
+kategorie: Übung
+stufe: 2
+takt: 4/4
+tempo: 80
+tonart: Bb
+stil: pop
+tipp: Zwei B: B und Es. Der Zeigefinger beginnt, der Daumen kommt auf das C.
+R: Bb3q(2) C4(1) D4(2) Eb4(3) | F4q(1) G4(2) A4(3) Bb4(4) | Bb4q(4) A4(3) G4(2) F4(1) | Eb4q(3) D4(2) C4(1) Bb3(2) | Bb3e(2) C4 D4 Eb4(3) F4(1) G4 A4 Bb4(4) | Bb4h(4) F4h(1) | Bb4e(4) A4 G4 F4(1) Eb4(3) D4 C4 Bb3(2) | Bb3w(2)
+C: Bb | Eb F | Gm | Eb F | Bb | Gm | Eb F | Bb
+
+id: tonleiter-am
+titel: Tonleiter a-Moll
+komponist: Übungsstück
+kategorie: Übung
+stufe: 2
+takt: 4/4
+tempo: 80
+tonart: Am
+stil: pop
+tipp: Beim zweiten Mal mit Gis statt G.
+R: A3q(1) B3(2) C4(3) D4(1) | E4q(2) F4(3) G4(4) A4(5) | A4q(5) G4(4) F4(3) E4(2) | D4q(1) C4(3) B3(2) A3(1) | A3e(1) B3 C4(3) D4(1) E4 F4 G#4 A4(5) | A4h(5) E4h(2) | A4e(5) G#4 F4 E4 D4(1) C4(3) B3 A3(1) | A3w(1)
+C: Am | Am | F | Dm Am | Am | F C | Dm E | Am
+
 id: pedal-eins
 titel: Klingen lassen
 komponist: Übungsstück
