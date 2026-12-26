@@ -47,4 +47,4 @@ If a key slips through, revoke it first. Deleting the commit is not enough.
 
 ## Licence of contributions
 
-By contributing you agree that your work is published under the [MIT licence](LICENSE).
+By contributing you agree that your work is published under the [licence of this project](LICENSE.md), and that I may also license it to others, including for commercial use.

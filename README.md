@@ -29,6 +29,8 @@ Ideas, bug reports and pull requests are welcome. Please read [CONTRIBUTING.md](
 
 ## Licence
 
-[MIT](LICENSE), except for the third-party parts listed in [THIRD_PARTY.md](THIRD_PARTY.md).
+Free for noncommercial use under the [PolyForm Noncommercial License 1.0.0](LICENSE.md). Please ask me before you use the code commercially or to train AI models, see [COMMERCIAL_AND_AI_USE.md](COMMERCIAL_AND_AI_USE.md).
+
+The third-party parts listed in [THIRD_PARTY.md](THIRD_PARTY.md) keep their own licences.
 
 Made by [Felix Krones](https://felixkrones.de).

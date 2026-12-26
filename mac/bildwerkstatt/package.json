@@ -5,7 +5,7 @@
   "description": "Einfaches Bildbearbeitungsprogramm für den Mac",
   "main": "main/main.js",
   "author": "Felix Krones",
-  "license": "MIT",
+  "license": "PolyForm-Noncommercial-1.0.0",
   "private": true,
   "scripts": {
     "start": "electron .",
