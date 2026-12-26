@@ -140,7 +140,8 @@ final class SpielModell: ObservableObject {
         if modus == .ueben { practice.start() } else { Klang.shared.bereit { [weak self] in if self?.phase == .laeuft { self?.practice.start() } } }
     }
     func pause() { practice.pause(); zeitStoppen(); phase = .pause; lage += 1 }
-    func nochmal() { einrichten(); los() }
+    /// Beim Üben geht es erst mit der ersten Taste oder "Start" wieder los, im festen Tempo gleich mit dem Vorzähler.
+    func nochmal() { einrichten(); if modus != .ueben { los() } }
 
     private func zeitStoppen() {
         if let s = seit { bib.geuebt(Date().timeIntervalSince(s)); seit = nil }

@@ -68,7 +68,12 @@ final class Tests: XCTestCase {
         let b = p.bild()
         XCTAssertTrue(b.wartet); XCTAssertEqual(b.pos, 0); XCTAssertTrue(b.hilfe, "nach 3 Sekunden soll Hilfe kommen")
         p.gedruecktVerarbeiten(b.ziel[0].p, jetzt: 11)
-        XCTAssertEqual(p.bild().stand[0], .mitHilfe)
+        XCTAssertEqual(p.bild().stand[0], .richtig, "vor dem ersten Ton darf man sich Zeit lassen")
+        for i in 0..<2500 { p.schritt(0.004, jetzt: 11 + Double(i) * 0.004) }
+        XCTAssertTrue(p.bild().hilfe)
+        let zweiter = p.bild().ziel[0]
+        p.gedruecktVerarbeiten(zweiter.p, jetzt: 22)
+        XCTAssertEqual(p.bild().stand[zweiter.id], .mitHilfe)
     }
 
     func testFalscheTasteWirdGemeldet() {

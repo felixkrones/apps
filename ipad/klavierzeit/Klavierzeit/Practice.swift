@@ -99,6 +99,7 @@ final class Practice {
     private var auto: [BandTon] = [], ai = 0
     private var pos = 0.0, letzte = 0.0, startPos = 0.0
     private var wartetSeit = 0.0, wartet = false
+    private var anfang = 0                 // hier ging es zuletzt los: bis die Hände liegen, zählt Warten nicht als Hilfe
     private var gedrueckt: [Int: Bool] = [:]
     private var fehlerListe: [(t: Double, p: Int, h: Hand)] = []
     private var falsch = 0, geholfen = 0
@@ -156,7 +157,7 @@ final class Practice {
         q.async { [self] in
             guard !laeuft else { return }
             if fertig { aufbauen() }
-            laeuft = true
+            laeuft = true; anfang = akt
             verzug = klang?.verzoegerung ?? 0
             letzte = CACurrentMediaTime(); wartetSeit = letzte
             let t = DispatchSource.makeTimerSource(flags: .strict, queue: q)
@@ -346,7 +347,7 @@ final class Practice {
                 else { if akt > 0, ziele[akt - 1].noten.contains(where: { $0.p == p }) { gedrueckt[p] = true } else { falschGedrueckt(p) }; return }
             }
             if let n = ziele[akt].noten.first(where: { $0.p == p && stand[$0.id] == .offen }) {
-                let half = ziele[akt].hilfe && e.hilfeNach != 0
+                let half = ziele[akt].hilfe && e.hilfeNach != 0 && (akt != anfang || ziele[akt].fehler >= 2)
                 if ziele[akt].noten.allSatisfy({ stand[$0.id] == .offen }) { einsatz = jetzt }
                 stand[n.id] = half ? .mitHilfe : .richtig
                 if half { geholfen += 1 }
@@ -430,5 +431,5 @@ final class Practice {
     }
 
     /// Nur für Tests: startet ohne Timer.
-    func testStart() { q.sync { if fertig { aufbauen() }; laeuft = true } }
+    func testStart() { q.sync { if fertig { aufbauen() }; laeuft = true; anfang = akt } }
 }
