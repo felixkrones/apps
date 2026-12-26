@@ -27,18 +27,18 @@ struct Ergebnis: Equatable {
     var pedalGesamt = 0
     var pedalRichtig = 0
 
-    var quote: Double {
-        guard gesamt > 0 else { return 0 }
-        return max(0, min(1, (Double(richtig + pedalRichtig) - 0.25 * Double(falsch)) / Double(gesamt + pedalGesamt)))
-    }
+    /// Eine falsche Taste statt der richtigen ist ein Fehler, nicht zwei.
+    var fehler: Int { max(gesamt - richtig, falsch) + pedalGesamt - pedalRichtig }
+    var quote: Double { gesamt > 0 ? max(0, 1 - Double(fehler) / Double(gesamt + pedalGesamt)) : 0 }
     var ueberschrift: String {
         if modus == .ueben { return falsch == 0 && mitHilfe == 0 && pedalRichtig == pedalGesamt ? "Fehlerfrei durchgespielt" : "Durchgespielt" }
         return ["Noch etwas üben", "Das sitzt schon halb", "Richtig gut", "Ausgezeichnet"][sterne]
     }
-    /// Drei Sterne nur, wenn alles stimmt: jeder Ton getroffen, keine falsche Taste, jeder Pedalwechsel.
+    /// Drei Sterne nur, wenn alles stimmt: jeder Ton getroffen, keine falsche Taste, jeder Pedalwechsel. Zwei bis 10 % Fehler, einer bis 30 %.
     var sterne: Int {
         guard modus == .vorspielen else { return 0 }
-        return quote == 1 ? 3 : quote >= 0.8 ? 2 : quote >= 0.6 ? 1 : 0
+        let f = fehler * 10, n = gesamt + pedalGesamt
+        return n == 0 ? 0 : f == 0 ? 3 : f <= n ? 2 : f <= 3 * n ? 1 : 0
     }
 }
 

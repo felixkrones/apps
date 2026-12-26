@@ -51,8 +51,7 @@ kurs = [
    info('Fingersatz und Akkordsymbole', 'Die kleinen Zahlen sind der Fingersatz: Sie sagen, welcher Finger spielt, vom Daumen (1) bis zum kleinen Finger (5). Die Buchstaben darüber sind Akkordsymbole: Sie nennen die Harmonie, die zum Takt passt. Die spielt vorerst die Band. Beides kannst du beim Spielen oben rechts ausblenden.', song='ode-kurz', bis=1),
    spiel('ode-kurz', 'ueben', 'R', 0, 3),
    spiel('ode-kurz', 'ueben', 'R', 4, 7),
-   spiel('ode-kurz', 'vorspielen', 'R', tempo=80),
-   spiel('ode-kurz', 'vorspielen', 'R')]),
+   spiel('ode-kurz', 'vorspielen', 'R', tempo=80)]),
   dict(id='l14', titel='Achtel und Jingle Bells', schritte=[
    info('Doppelt so schnell', 'Zwei Achtel passen in einen Schlag. Zähl laut "eins und zwei und". Achtel sind an ihrem Balken zu erkennen.'),
    info('Wie lange eine Note klingt', 'Eine ganze Note dauert vier Schläge, eine halbe zwei, eine Viertel einen, eine Achtel einen halben. Ein Punkt hinter der Note macht sie um die Hälfte länger: Die Viertel mit Punkt dauert eineinhalb Schläge.', song='ode-kurz', von=2, bis=3),

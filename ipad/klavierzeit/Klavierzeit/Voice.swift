@@ -22,10 +22,10 @@ final class Vorleser: NSObject, AVSpeechSynthesizerDelegate {
         }
     }
 
-    func lesen(_ t: String) {
+    func lesen(_ t: String, nach: Double = 0.25) {
         stopp()
         text = t
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + nach) {
             Klang.shared.bereit { [self] in          // erst wenn das Mikrofon fertig umgestellt ist
                 guard text == t else { return }
                 let u = AVSpeechUtterance(string: t)
@@ -69,13 +69,13 @@ struct Sprachknopf {
     }
 }
 
-/// Drückt Knöpfe auf Zuruf. Hört nur in Lektionen zu und nie, während gespielt wird.
+/// Drückt Knöpfe auf Zuruf. Hört nur in Lektionen zu. Während gespielt wird, ist das Mikrofon aus, sonst stört es den Ton.
 final class Sprachsteuerung: ObservableObject {
     @Published var fehlt = false                       // keine Erlaubnis oder keine Spracherkennung
     private let vorleser: Vorleser
     private let erkenner = SFSpeechRecognizer(locale: Locale(identifier: "de-DE"))
     private var knoepfe: [Sprachknopf] = []
-    private var laeuft = false
+    private var laeuft = false, mikrofon = false
     private var aufgabe: SFSpeechRecognitionTask?
     private var anfrage: SFSpeechAudioBufferRecognitionRequest?
     private let schloss = NSLock()
@@ -93,10 +93,6 @@ final class Sprachsteuerung: ObservableObject {
             MikrofonEingang.erlaubnis { mikro in
                 guard self.laeuft else { return }
                 guard s == .authorized, mikro, self.erkenner != nil else { self.laeuft = false; self.fehlt = true; return }
-                Klang.shared.mithoeren("sprache") { [weak self] buf in
-                    guard let self else { return }
-                    self.schloss.withLock { self.anfrage }?.append(buf)
-                }
                 self.neu()
             }
         }
@@ -104,11 +100,20 @@ final class Sprachsteuerung: ObservableObject {
 
     func stopp() {
         guard laeuft else { return }
-        laeuft = false; ende(); Klang.shared.mithoeren("sprache", nil)
+        laeuft = false; stumm()
     }
 
-    /// Welche Knöpfe gerade zu sehen sind. Leer: nicht zuhören.
-    func setzen(_ k: [Sprachknopf]) { knoepfe = k; pannen = 0; neu() }
+    /// Welche Knöpfe gerade zu sehen sind. Leer: nicht zuhören. nach: so lange darf der letzte Ton noch ausklingen.
+    func setzen(_ k: [Sprachknopf], nach: Double = 0) {
+        knoepfe = k; pannen = 0; ende()
+        if nach > 0 { DispatchQueue.main.asyncAfter(deadline: .now() + nach) { self.neu() } } else { neu() }
+    }
+
+    /// Schaltet das Mikrofon aus, bis wieder Knöpfe zu sehen sind.
+    func stumm() {
+        knoepfe = []; ende()
+        if mikrofon { mikrofon = false; Klang.shared.mithoeren("sprache", nil) }
+    }
 
     private func ende() {
         runde += 1
@@ -119,6 +124,13 @@ final class Sprachsteuerung: ObservableObject {
     private func neu() {
         ende()
         guard laeuft, !knoepfe.isEmpty, let e = erkenner, SFSpeechRecognizer.authorizationStatus() == .authorized else { return }
+        if !mikrofon {
+            mikrofon = true
+            Klang.shared.mithoeren("sprache") { [weak self] buf in
+                guard let self else { return }
+                self.schloss.withLock { self.anfrage }?.append(buf)
+            }
+        }
         let r = SFSpeechAudioBufferRecognitionRequest(), nr = runde
         r.taskHint = .confirmation
         r.contextualStrings = knoepfe.flatMap(\.worte)

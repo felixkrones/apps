@@ -436,6 +436,16 @@ final class Tests: XCTestCase {
         }
     }
 
+    /// Sterne hängen davon ab, wie viele Fehler es im Verhältnis zu den Tönen sind.
+    func testSterne() {
+        func sterne(_ gesamt: Int, verpasst: Int, falsch: Int) -> Int {
+            Ergebnis(modus: .vorspielen, gesamt: gesamt, richtig: gesamt - verpasst, falsch: falsch, mitHilfe: 0, versatzMs: 0, abschnitte: []).sterne
+        }
+        XCTAssertEqual([0, 1, 3, 4, 5, 9, 10].map { sterne(31, verpasst: 0, falsch: $0) }, [3, 2, 2, 1, 1, 1, 0])
+        XCTAssertEqual(sterne(31, verpasst: 3, falsch: 3), 2, "falsche statt richtiger Taste zählt einmal")
+        XCTAssertEqual(sterne(181, verpasst: 0, falsch: 18), 2); XCTAssertEqual(sterne(181, verpasst: 0, falsch: 19), 1); XCTAssertEqual(sterne(20, verpasst: 20, falsch: 0), 0)
+    }
+
     /// Jeder Schritt einer Lektion ist in der Liste eindeutig zu erkennen.
     func testSchritteHeissenEindeutig() {
         for l in bib.alleLektionen {
@@ -443,8 +453,9 @@ final class Tests: XCTestCase {
             XCTAssertEqual(Set(namen).count, namen.count, "\(l.name): \(namen)")
         }
         let l = bib.alleLektionen.first { $0.id == "l23" }!, ode = bib.song("ode")
-        XCTAssertEqual(l.aufgabe(3, ode), "Üben, beide Hände, Takte 9 bis 16"); XCTAssertEqual(l.aufgabe(4, ode), "Im Tempo (70 %), beide Hände, ganzes Stück")
-        XCTAssertEqual(l.ueberschrift(1, ode), "Linke Hand, Takte 1 bis 8"); XCTAssertEqual(bib.alleLektionen[3].ueberschrift(5, bib.song("jingle-bells")), "Jingle Bells: Rechte Hand")
+        XCTAssertEqual(l.aufgabe(3, ode), "Üben, beide Hände, Takte 9 bis 16"); XCTAssertEqual(l.aufgabe(4, ode), "Im Tempo (70 %, dann 100 %), beide Hände, ganzes Stück")
+        XCTAssertEqual(l.ueberschrift(1, ode), "Linke Hand, Takte 1 bis 8"); XCTAssertEqual(l.ueberschrift(4, ode, 2), "Durchgang 2 von 2"); XCTAssertEqual(l.durchgaenge(3), 1)
+        XCTAssertEqual(bib.alleLektionen[3].ueberschrift(5, bib.song("jingle-bells")), "Jingle Bells: Rechte Hand")
     }
 
     /// Schritte lassen sich in jeder Reihenfolge machen. Fertig ist die Lektion erst, wenn alle erledigt sind.

@@ -27,6 +27,7 @@ struct LektionsAblauf: View {
     let amAnfang: Bool
     var ende: (Lektion?) -> Void
     @State private var i = 0
+    @State private var durchgang = 1     // Im Tempo: erst langsamer, dann im vollen Tempo
     @State private var auswahl = false
     @State private var geladen = false
 
@@ -46,7 +47,7 @@ struct LektionsAblauf: View {
                                 #endif
                         }
                         else if let a = auftrag(s) { Spieler(auftrag: a) { ok in if ok { weiter() } else { schliessen() } } }
-                    }.id(i)
+                    }.id("\(i) \(durchgang)")
                 }
             }
         }
@@ -60,11 +61,14 @@ struct LektionsAblauf: View {
         .onChange(of: "\(geladen) \(i) \(auswahl) \(studio.vorlesen)") { ansagen() }
     }
 
+    private func gehe(zu k: Int) { i = k; durchgang = 1 }
+
     private func weiter() {
+        if i < lektion.schritte.count, durchgang < lektion.durchgaenge(i) { studio.vorleser.stopp(); durchgang += 1; return }
         if i < lektion.schritte.count, lektion.schritte[i].pedal == true, !studio.pedal { studio.pedal = true }
         studio.vorleser.stopp(); bib.schrittFertig(lektion, i)
         // Wer Schritte übersprungen hat, wählt am Ende aus den offenen
-        if i + 1 == lektion.schritte.count, !bib.stand.fertig.contains(lektion.id) { auswahl = true } else { i += 1 }
+        if i + 1 == lektion.schritte.count, !bib.stand.fertig.contains(lektion.id) { auswahl = true } else { gehe(zu: i + 1) }
     }
 
     private func schliessen() { if verzeichnis { studio.vorleser.stopp(); auswahl = true } else { ende(nil) } }
@@ -79,7 +83,7 @@ struct LektionsAblauf: View {
         } else if lektion.schritte[i].art == "info" {
             let s = lektion.schritte[i]
             if studio.vorlesen { studio.vorleser.lesen(lektion.ansage(i, nil)) }
-            studio.sprache.setzen([.haupt("Verstanden") { weiter() }] + (i > 0 ? [.init(worte: ["zurück"]) { i -= 1 }] : []))
+            studio.sprache.setzen([.haupt("Verstanden") { weiter() }] + (i > 0 ? [.init(worte: ["zurück"]) { gehe(zu: i - 1) }] : []))
         }
     }
 
@@ -89,25 +93,27 @@ struct LektionsAblauf: View {
     }
 
     private func auftrag(_ s: Schritt) -> Auftrag? {
-        let w = i + 1 < lektion.schritte.count ? "Weiter" : "Lektion abschließen"
+        let w = durchgang < lektion.durchgaenge(i) ? "Weiter zu Durchgang \(durchgang + 1)" : i + 1 < lektion.schritte.count ? "Weiter" : "Lektion abschließen"
         if s.art == "tasten" {
             return Auftrag(score: .uebung(titel: s.titel, noten: s.noten ?? [60], hand: s.hand == "L" ? .links : .rechts, anzahl: s.anzahl ?? 8),
                            hand: s.hand == "L" ? .links : .rechts, titel: lektion.ueberschrift(i, nil), stelle: stelle, ansage: lektion.ansage(i, nil), weiter: w)
         }
         guard let id = s.song, var score = bib.song(id) else { return nil }
         if let t = s.tipp { score.tip = t }
-        let titel = lektion.ueberschrift(i, score), ansage = lektion.ansage(i, score)
+        let titel = lektion.ueberschrift(i, score, durchgang), ansage = lektion.ansage(i, score, durchgang)
+        let tempo = durchgang == 1 ? s.tempo ?? 100 : 100, runden = lektion.durchgaenge(i)
+        let hinweis = runden == 1 ? nil : "Durchgang \(durchgang) von \(runden) mit \(tempo) % Tempo" + (durchgang == 1 ? ", danach mit 100 %." : ".")
         var b = s.von.flatMap { v in s.bis.map { v...$0 } }
         if s.nurToene == true { score = score.takte(b ?? 0...(score.bars.count - 1)).nurToene(s.hand == "L" ? .links : .rechts); b = nil }
         return Auftrag(score: score, modus: s.modus == "vorspielen" ? .vorspielen : .ueben, hand: HandWahl(rawValue: s.hand) ?? .beide,
-                       tempo: s.tempo ?? 100, bereich: b, titel: titel, stelle: stelle, ansage: ansage, weiter: w, pedal: s.pedal ?? false)
+                       tempo: tempo, bereich: b, titel: titel, stelle: stelle, hinweis: hinweis, ansage: ansage, weiter: w, pedal: s.pedal ?? false)
     }
 
-    private var stelle: Stelle { .init(lektion: lektion, nr: i) { studio.vorleser.stopp(); i = $0 } }
+    private var stelle: Stelle { .init(lektion: lektion, nr: i) { studio.vorleser.stopp(); gehe(zu: $0) } }
 
     // MARK: Schritte wählen
 
-    private func starten(_ k: Int) { i = k; auswahl = false }
+    private func starten(_ k: Int) { gehe(zu: k); auswahl = false }
 
     private var schrittWahl: some View {
         VStack(spacing: 0) {
@@ -142,7 +148,7 @@ struct LektionsAblauf: View {
                 Text(s.titel).font(.titel(46, .bold)).foregroundStyle(Farbe.tinte)
                 Text(ohneWitwe(s.text ?? "")).font(.ui(25)).lineSpacing(7).foregroundStyle(Farbe.tinte)
                 HStack(spacing: 14) {
-                    if i > 0 { Button("Zurück") { i -= 1 }.buttonStyle(Nebenknopf()) }
+                    if i > 0 { Button("Zurück") { gehe(zu: i - 1) }.buttonStyle(Nebenknopf()) }
                     Button("Verstanden") { weiter() }.buttonStyle(Hauptknopf())
                     if studio.sprachbefehle { Text("Oder sag \"Verstanden\".").font(.ui(18)).foregroundStyle(Farbe.tinteLeise) }
                 }.padding(.top, 10)
@@ -182,6 +188,9 @@ struct LektionsAblauf: View {
 
 /// Wie die Schritte überall heißen: in der Liste, oben im Schritt und beim Vorlesen.
 extension Lektion {
+    /// Im Tempo gibt es zwei Durchgänge, wenn der Schritt langsamer beginnt.
+    func durchgaenge(_ k: Int) -> Int { schritte[k].modus == "vorspielen" && schritte[k].tempo ?? 100 < 100 ? 2 : 1 }
+
     /// Hand und Takte, zum Beispiel "beide Hände, Takte 1 bis 8".
     private func umfang(_ k: Int, _ stueck: Score?) -> String {
         let s = schritte[k], hand = s.hand == "R" ? "rechte Hand" : s.hand == "L" ? "linke Hand" : "beide Hände"
@@ -194,21 +203,23 @@ extension Lektion {
     func aufgabe(_ k: Int, _ stueck: Score?) -> String {
         let s = schritte[k]
         if s.art == "info" { return "Erklärung" }
-        let art = s.art == "tasten" ? "Tasten finden" : s.modus == "vorspielen" ? Modus.vorspielen.name + (s.tempo.map { $0 == 100 ? "" : " (\($0) %)" } ?? "") : Modus.ueben.name
+        let art = s.art == "tasten" ? "Tasten finden" : s.modus == "vorspielen" ? Modus.vorspielen.name + (durchgaenge(k) == 2 ? " (\(s.tempo!) %, dann 100 %)" : "") : Modus.ueben.name
         return art + ", " + umfang(k, stueck)
     }
 
     /// Zum Beispiel "Jingle Bells: Rechte Hand". Heißt die Lektion schon wie ihr einziges Stück, reicht "Rechte Hand".
-    func ueberschrift(_ k: Int, _ stueck: Score?) -> String {
-        let s = schritte[k], u = umfang(k, stueck), gross = u.prefix(1).uppercased() + u.dropFirst()
+    /// Bei zwei Durchgängen steht dort "Durchgang 1 von 2".
+    func ueberschrift(_ k: Int, _ stueck: Score?, _ durchgang: Int = 1) -> String {
+        let s = schritte[k], u = durchgaenge(k) == 2 ? "Durchgang \(durchgang) von 2" : umfang(k, stueck), gross = u.prefix(1).uppercased() + u.dropFirst()
         let einStueck = Set(schritte.filter { $0.art == "spiel" }.map(\.song)).count == 1
         if s.art == "spiel", einStueck, let wort = s.titel.split(separator: " ").first, titel.contains(wort) { return gross }
         return s.titel + ": " + gross
     }
 
     /// Was die App zu Beginn des Schritts vorliest.
-    func ansage(_ k: Int, _ stueck: Score?) -> String {
+    func ansage(_ k: Int, _ stueck: Score?, _ durchgang: Int = 1) -> String {
         let s = schritte[k]
+        if durchgang == 2 { return "Durchgang 2 von 2, jetzt mit 100 % Tempo." }
         if s.art == "info" { return "\(s.titel). \(s.text ?? "")" }
         return "\(s.titel). \(aufgabe(k, stueck)). \(s.nurToene == true ? Score.ohneRhythmus : stueck?.tip ?? "")".trimmingCharacters(in: .whitespaces)
     }

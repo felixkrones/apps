@@ -10,6 +10,7 @@ struct Auftrag {
     var bereich: ClosedRange<Int>? = nil      // Takte
     var titel: String? = nil
     var stelle: Stelle? = nil                 // Lektion und Schritt, dann stehen sie oben
+    var hinweis: String? = nil                // steht vor dem Tipp des Stücks
     var ansage: String? = nil                 // wird zu Beginn vorgelesen
     var weiter: String? = nil                 // Beschriftung, wenn es Teil einer Lektion ist
     var pedal: Bool? = nil                    // in Lektionen fest, sonst nach Wunsch
@@ -133,7 +134,11 @@ final class SpielModell: ObservableObject {
         einrichten()
     }
 
-    func los() { studio.vorleser.stopp(); phase = .laeuft; seit = Date(); practice.start() }
+    /// Im festen Tempo und beim Anhören geht es erst los, wenn der Ton ohne Mikrofon läuft, damit kein Vorzähler fehlt.
+    func los() {
+        studio.vorleser.stopp(); studio.sprache.stumm(); phase = .laeuft; seit = Date()
+        if modus == .ueben { practice.start() } else { Klang.shared.bereit { [weak self] in if self?.phase == .laeuft { self?.practice.start() } } }
+    }
     func pause() { practice.pause(); zeitStoppen(); phase = .pause; lage += 1 }
     func nochmal() { einrichten(); los() }
 
@@ -304,7 +309,7 @@ private struct SpielerInhalt: View {
 
     /// Tipp zum Stück, dazu was gerade am Klavier zu beachten ist.
     private var zusatz: String {
-        var t = m.score.tip.isEmpty ? [] : [m.score.tip]
+        var t = [auftrag.hinweis ?? "", m.score.tip].filter { !$0.isEmpty }
         if let k = m.score.klang, !midi.geraete.isEmpty, m.modus != .anhoeren { t.append("Passender Klang am Klavier: \(k).") }
         if m.pedal && midi.geraete.isEmpty, m.modus != .anhoeren { t.append("Das Pedal erkennt die App erst, wenn das Klavier verbunden ist.") }
         return t.joined(separator: " ")
@@ -319,12 +324,12 @@ private struct SpielerInhalt: View {
         switch m.phase {
         case .laden: lesen(auftrag.ansage ?? "")
         case .bereit: studio.sprache.setzen([.init(worte: ["start", "starten", "los"]) { m.los() }])
-        case .laeuft: studio.sprache.setzen([])
+        case .laeuft: studio.sprache.stumm()
         case .pause: studio.sprache.setzen([.init(worte: ["weiter", "start"]) { m.los() }, .init(worte: ["von vorn", "von vorne"]) { m.vonVorn() }])
         case .ergebnis(let e):
-            lesen(e.ueberschrift)
+            if studio.vorlesen { studio.vorleser.lesen(e.ueberschrift, nach: studio.sprachbefehle ? 0.6 : 0.25) }
             studio.sprache.setzen([.haupt(weiter) { beiEnde(true) }, .init(worte: ["nochmal", "noch einmal", "noch mal"]) { m.nochmal() }]
-                + (uebenswert.map { s in [.init(worte: ["üben", "takte"]) { m.modus = .ueben; m.bereich = s }] } ?? []))
+                + (uebenswert.map { s in [.init(worte: ["üben", "takte"]) { m.modus = .ueben; m.bereich = s }] } ?? []), nach: 0.5)
         }
     }
 
