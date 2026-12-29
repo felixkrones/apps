@@ -81,7 +81,7 @@ final class Tests: XCTestCase {
         var e = Practice.Einstellung(); e.hand = .rechts; e.bis = p.score.ende; p.einstellen(e); p.testStart()
         for i in 0..<300 { p.schritt(0.004, jetzt: Double(i) * 0.004) }
         p.gedruecktVerarbeiten(65, jetzt: 1.3)
-        XCTAssertEqual(p.bild().gedrueckt[65], false); XCTAssertEqual(p.bild().fehler.count, 1); XCTAssertEqual(p.bild().stand[0], .offen)
+        XCTAssertEqual(p.bild().gedrueckt[65], .verpasst); XCTAssertEqual(p.bild().fehler.count, 1); XCTAssertEqual(p.bild().stand[0], .offen)
     }
 
     func testSchnellerSpielerWirdNichtGebremst() {
@@ -439,6 +439,24 @@ final class Tests: XCTestCase {
                 XCTAssertLessThan(weit, 8, "\(s.id): zu weite Griffe")
             }
         }
+    }
+
+    /// Die richtige Taste zur falschen Zeit ist keine falsche Taste.
+    func testZeitUndTasteGetrennt() {
+        let s = bib.song("ode")!, v = s.tempo / 60 * Double(Q)
+        var e = Practice.Einstellung(); e.modus = .vorspielen; e.hand = .rechts
+        let noten = s.angeschlagen(.rechts).sorted { $0.t < $1.t }
+        let k = (2..<(noten.count - 2)).first { i in [-2, -1, 1, 2].allSatisfy { noten[i + $0].p != noten[i].p } }!
+        func ergebnis(_ versatz: Double, taste: Int = 0) -> Ergebnis {
+            var plan = noten.enumerated().map { (t: Double($1.t) + ($0 == k ? versatz * v : 0), p: $1.p + ($0 == k ? taste : 0)) }.sorted { $0.t < $1.t }[...]
+            return spiele(s, e) { b, _ in var r: [Int] = []; while let n = plan.first, n.t <= b.pos { r.append(n.p); plan.removeFirst() }; return r }.0!
+        }
+        for versatz in [-0.45, 0.45] {
+            let r = ergebnis(versatz)
+            XCTAssertEqual([r.falsch, r.unzeitig, r.gesamt - r.richtig, r.fehler, r.sterne], [0, 1, 1, 1, 2], "\(versatz) s")
+        }
+        let r = ergebnis(0, taste: 13)
+        XCTAssertEqual([r.falsch, r.unzeitig, r.gesamt - r.richtig, r.fehler, r.sterne], [1, 0, 1, 1, 2])
     }
 
     /// Sterne hängen davon ab, wie viele Fehler es im Verhältnis zu den Tönen sind.

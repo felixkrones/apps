@@ -21,6 +21,7 @@ struct Ergebnis: Equatable {
     var gesamt: Int
     var richtig: Int
     var falsch: Int
+    var unzeitig = 0               // richtige Taste, aber deutlich zu früh oder zu spät
     var mitHilfe: Int
     var versatzMs: Double          // im Mittel, + = zu spät
     var abschnitte: [Double]       // Trefferquote je Übungsabschnitt (NaN = nicht gespielt)
@@ -28,11 +29,11 @@ struct Ergebnis: Equatable {
     var pedalRichtig = 0
 
     /// Eine falsche Taste statt der richtigen ist ein Fehler, nicht zwei.
-    var fehler: Int { max(gesamt - richtig, falsch) + pedalGesamt - pedalRichtig }
+    var fehler: Int { max(gesamt - richtig, falsch + unzeitig) + pedalGesamt - pedalRichtig }
     var quote: Double { gesamt > 0 ? max(0, 1 - Double(fehler) / Double(gesamt + pedalGesamt)) : 0 }
     var ueberschrift: String {
         if modus == .ueben { return falsch == 0 && mitHilfe == 0 && pedalRichtig == pedalGesamt ? "Fehlerfrei durchgespielt" : "Durchgespielt" }
-        return ["Noch etwas üben", "Das sitzt schon halb", "Richtig gut", "Ausgezeichnet"][sterne]
+        return ["Noch etwas üben", "Das sitzt noch nicht", "Du bist auf dem Weg", "Ausgezeichnet"][sterne]
     }
     /// Drei Sterne nur, wenn alles stimmt: jeder Ton getroffen, keine falsche Taste, jeder Pedalwechsel. Zwei bis 10 % Fehler, einer bis 30 %.
     var sterne: Int {
@@ -46,7 +47,7 @@ struct Ergebnis: Equatable {
 struct Momentbild {
     var pos: Double = 0
     var stand: [NotenStand] = []
-    var gedrueckt: [Int: Bool] = [:]       // Taste: war richtig?
+    var gedrueckt: [Int: NotenStand] = [:] // Taste: richtig, zur falschen Zeit (wie mitHilfe) oder falsch (wie verpasst)
     var ziel: [Practice.Note] = []         // als Nächstes zu spielen
     var hilfe = false                      // Tasten für das Ziel anzeigen
     var wartet = false
@@ -100,9 +101,10 @@ final class Practice {
     private var pos = 0.0, letzte = 0.0, startPos = 0.0
     private var wartetSeit = 0.0, wartet = false
     private var anfang = 0                 // hier ging es zuletzt los: bis die Hände liegen, zählt Warten nicht als Hilfe
-    private var gedrueckt: [Int: Bool] = [:]
+    private var gedrueckt: [Int: NotenStand] = [:]
     private var fehlerListe: [(t: Double, p: Int, h: Hand)] = []
     private var falsch = 0, geholfen = 0
+    private var unzeitig: Set<Int> = []    // Noten, deren Taste deutlich zu früh oder zu spät kam
     private var laeuft = false, fertig = false
     private var naechsterKlick = 0
     private var klicks: [(t: Int, betont: Bool)] = []
@@ -217,7 +219,7 @@ final class Practice {
     }
 
     private func aufbauen() {
-        fertig = false; falsch = 0; geholfen = 0; versatz = []; fehlerListe = []; gedrueckt = [:]; letzterWechsel = nil
+        fertig = false; falsch = 0; geholfen = 0; unzeitig = []; versatz = []; fehlerListe = []; gedrueckt = [:]; letzterWechsel = nil
         for i in stand.indices { stand[i] = .offen }
         var gruppen: [Int: [Note]] = [:]
         for n in alle where e.hand.enthaelt(n.h) && n.t >= e.von && n.t < e.bis { gruppen[n.t, default: []].append(n) }
@@ -326,7 +328,7 @@ final class Practice {
         }
         while ai < auto.count, Double(auto[ai].t) <= p, !auto[ai].an || Double(auto[ai].t) < sperre {
             let b = auto[ai]; ai += 1
-            if b.an { if e.modus == .anhoeren { klang?.an(.klavier, b.p, b.v); gedrueckt[b.p] = true } else { klang?.andereHand(b.p) } }
+            if b.an { if e.modus == .anhoeren { klang?.an(.klavier, b.p, b.v); gedrueckt[b.p] = .richtig } else { klang?.andereHand(b.p) } }
             else { klang?.aus(.klavier, b.p); if e.modus == .anhoeren { gedrueckt[b.p] = nil } }
         }
         while pi < autoPedal.count, Double(autoPedal[pi].t) <= p { klang?.pedal(autoPedal[pi].an); pi += 1 }
@@ -338,26 +340,26 @@ final class Practice {
 
     /// Bewertet einen Tastendruck.
     func gedruecktVerarbeiten(_ p: Int, jetzt: Double, alter: Double = 0) {
-        guard laeuft, !fertig, e.modus != .anhoeren else { gedrueckt[p] = true; return }
+        guard laeuft, !fertig, e.modus != .anhoeren else { gedrueckt[p] = .richtig; return }
         if letzterTreffer.p == p && jetzt - letzterTreffer.zeit < 0.06 { return }     // Prellen
         if e.modus == .ueben {
-            guard akt < ziele.count else { gedrueckt[p] = true; return }
+            guard akt < ziele.count else { gedrueckt[p] = .richtig; return }
             if let k = ziele[akt].pedal {
                 if akt + 1 < ziele.count, ziele[akt + 1].noten.contains(where: { $0.p == p }) { stand[toene + k] = .verpasst; akt += 1 }      // ohne Pedal weitergespielt
-                else { if akt > 0, ziele[akt - 1].noten.contains(where: { $0.p == p }) { gedrueckt[p] = true } else { falschGedrueckt(p) }; return }
+                else { if akt > 0, ziele[akt - 1].noten.contains(where: { $0.p == p }) { gedrueckt[p] = .richtig } else { falschGedrueckt(p) }; return }
             }
             if let n = ziele[akt].noten.first(where: { $0.p == p && stand[$0.id] == .offen }) {
                 let half = ziele[akt].hilfe && e.hilfeNach != 0 && (akt != anfang || ziele[akt].fehler >= 2)
                 if ziele[akt].noten.allSatisfy({ stand[$0.id] == .offen }) { einsatz = jetzt }
                 stand[n.id] = half ? .mitHilfe : .richtig
                 if half { geholfen += 1 }
-                gedrueckt[p] = true; letzterTreffer = (p, jetzt)
+                gedrueckt[p] = .richtig; letzterTreffer = (p, jetzt)
                 if ziele[akt].noten.allSatisfy({ stand[$0.id] != .offen }) {
                     akt += 1; wartet = false
                     if akt < ziele.count, let k = ziele[akt].pedal { letzterWechsel = (k, einsatz); if pedalUnten { pedalGetreten() } }
                 }
             } else if ziele[akt].noten.contains(where: { $0.p == p }) {
-                gedrueckt[p] = true      // im selben Akkord doppelt gedrückt
+                gedrueckt[p] = .richtig      // im selben Akkord doppelt gedrückt
             } else {
                 falschGedrueckt(p); ziele[akt].fehler += 1
                 if ziele[akt].fehler >= 2 && e.hilfeNach != nil { ziele[akt].hilfe = true }
@@ -375,8 +377,10 @@ final class Practice {
             }
             if let b = beste {
                 stand[b.n.id] = .richtig; versatz.append(b.d / v * 1000)
-                gedrueckt[p] = true; letzterTreffer = (p, jetzt)
-            } else if pos >= Double(e.von) - fenster { falschGedrueckt(p) } else { gedrueckt[p] = true }
+                gedrueckt[p] = .richtig; letzterTreffer = (p, jetzt)
+            } else if pos < Double(e.von) - fenster { gedrueckt[p] = .richtig
+            } else if zurFalschenZeit(p, pos, v, fenster) { gedrueckt[p] = .mitHilfe
+            } else { falschGedrueckt(p) }
         }
     }
 
@@ -405,8 +409,19 @@ final class Practice {
         return a + min(0.7 * v, 0.6 * (b - a))
     }
 
+    /// Die richtige Taste, aber bis zu einer Sekunde zu spät, oder zu früh, solange gerade kein anderer Ton dran ist.
+    private func zurFalschenZeit(_ p: Int, _ pos: Double, _ v: Double, _ fenster: Double) -> Bool {
+        func passt(_ z: Ziel, _ s: NotenStand) -> Note? { abs(Double(z.t) - pos) <= v ? z.noten.first { $0.p == p && stand[$0.id] == s && !unzeitig.contains($0.id) } : nil }
+        var n = ziele[..<akt].suffix(12).lazy.compactMap { passt($0, .verpasst) }.first
+        if n == nil, !ziele[akt...].prefix(4).contains(where: { abs(Double($0.t) - pos) <= fenster && $0.noten.contains { stand[$0.id] == .offen } }) {
+            n = ziele[akt...].prefix(12).lazy.compactMap { passt($0, .offen) }.first
+        }
+        guard let n else { return false }
+        unzeitig.insert(n.id); return true
+    }
+
     private func falschGedrueckt(_ p: Int) {
-        gedrueckt[p] = false; falsch += 1
+        gedrueckt[p] = .verpasst; falsch += 1
         let h: Hand = e.hand == .rechts ? .rechts : e.hand == .links ? .links : (p >= 60 ? .rechts : .links)
         fehlerListe.append((pos, p, h))
         if fehlerListe.count > 40 { fehlerListe.removeFirst() }
@@ -423,7 +438,7 @@ final class Practice {
             let gute = z.filter { z in z.fehler == 0 && z.noten.allSatisfy { stand[$0.id] == .richtig } }.count
             return Double(gute) / Double(z.count)
         }
-        let erg = Ergebnis(modus: e.modus, gesamt: noten.count, richtig: gut, falsch: falsch, mitHilfe: geholfen,
+        let erg = Ergebnis(modus: e.modus, gesamt: noten.count, richtig: gut, falsch: falsch, unzeitig: unzeitig.count, mitHilfe: geholfen,
                            versatzMs: versatz.isEmpty ? 0 : versatz.reduce(0, +) / Double(versatz.count), abschnitte: quoten,
                            pedalGesamt: pedale.count, pedalRichtig: pedale.filter { stand[toene + $0] == .richtig }.count)
         halt()

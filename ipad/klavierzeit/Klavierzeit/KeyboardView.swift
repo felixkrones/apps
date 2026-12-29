@@ -48,11 +48,11 @@ enum Tastennamen: String, CaseIterable, Identifiable {
 
 struct TastenHinweis { var p: Int; var hand: Hand; var finger: Int? }
 
-func klaviaturZeichnen(_ ctx: GraphicsContext, _ size: CGSize, _ t: Tastatur, hinweise: [TastenHinweis], gedrueckt: [Int: Bool], namen: Tastennamen) {
+func klaviaturZeichnen(_ ctx: GraphicsContext, _ size: CGSize, _ t: Tastatur, hinweise: [TastenHinweis], gedrueckt: [Int: NotenStand], namen: Tastennamen) {
     let r = Dictionary(hinweise.map { ($0.p, $0) }, uniquingKeysWith: { a, _ in a })
     ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Farbe.ebenholz))
     func fuellung(_ p: Int, _ schwarz: Bool) -> Color {
-        if let ok = gedrueckt[p] { return ok ? Farbe.richtig : Farbe.falsch }
+        if let s = gedrueckt[p] { return s == .richtig ? Farbe.richtig : s == .mitHilfe ? Farbe.hilfe : Farbe.falsch }
         if let h = r[p] { return Farbe.hand(h.hand) }
         return schwarz ? Farbe.ebenholz : .white
     }
@@ -93,7 +93,7 @@ func klaviaturZeichnen(_ ctx: GraphicsContext, _ size: CGSize, _ t: Tastatur, hi
 /// Unbewegte Klaviatur für Erklärungen.
 struct KlaviaturBild: View {
     var hinweise: [TastenHinweis]
-    var gedrueckt: [Int: Bool] = [:]
+    var gedrueckt: [Int: NotenStand] = [:]
     var namen: Tastennamen = .alle
     var bereich: ClosedRange<Int>? = nil
     var body: some View {

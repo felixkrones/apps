@@ -473,13 +473,14 @@ private struct SpielerInhalt: View {
 
     private func zahlen(_ e: Ergebnis) -> String {
         var t = "\(e.richtig) von \(e.gesamt) Tönen getroffen"
+        if e.unzeitig > 0 { t += ", \(e.unzeitig) zu früh oder zu spät" }
         if e.falsch > 0 { t += ", \(e.falsch) \(e.falsch == 1 ? "falsche Taste" : "falsche Tasten")" }
         if e.mitHilfe > 0 { t += ", \(e.mitHilfe) mit Hilfe" }
         t += "."
         if e.pedalGesamt > 0 { t += "\nPedal: \(e.pedalRichtig) von \(e.pedalGesamt) Mal zur richtigen Zeit getreten." }
         if e.modus == .vorspielen && e.richtig > 4 {
             let v = Int(e.versatzMs.rounded())
-            t += abs(v) < 40 ? "\nDein Timing passt genau." : v > 0 ? "\nDu bist im Schnitt etwas spät dran (\(v) ms)." : "\nDu bist im Schnitt etwas zu früh (\(-v) ms)."
+            t += abs(v) < 40 ? (e.unzeitig == 0 ? "\nDein Timing passt genau." : "") : v > 0 ? "\nDu bist im Schnitt etwas spät dran (\(v) ms)." : "\nDu bist im Schnitt etwas zu früh (\(-v) ms)."
         }
         return t
     }
