@@ -7,7 +7,13 @@ final class Vorleser: NSObject, AVSpeechSynthesizerDelegate {
     private let synth = AVSpeechSynthesizer()
     private var stimme: AVSpeechSynthesisVoice?
     /// Was gerade zu hören ist, sonst nil.
-    private(set) var text: String? { didSet { if oldValue != nil && text == nil { beiEnde?() } } }
+    private(set) var text: String? {
+        didSet {
+            if (oldValue == nil) != (text == nil) { Klang.shared.vorlesen(text != nil) }
+            if oldValue != nil && text == nil { beiEnde?() }
+        }
+    }
+    private var aktuell: AVSpeechUtterance?
     /// Die Stimme ist wirklich zu hören.
     private(set) var spricht = false
     var beiEnde: (() -> Void)?
@@ -22,27 +28,28 @@ final class Vorleser: NSObject, AVSpeechSynthesizerDelegate {
         }
     }
 
-    func lesen(_ t: String, nach: Double = 0.25) {
-        stopp()
-        text = t
-        DispatchQueue.main.asyncAfter(deadline: .now() + nach) {
-            Klang.shared.bereit { [self] in          // erst wenn das Mikrofon fertig umgestellt ist
-                guard text == t else { return }
-                let u = AVSpeechUtterance(string: t)
+    func lesen(_ t: String) {
+        guard !t.isEmpty else { stopp(); return }
+        let u = AVSpeechUtterance(string: t)
+        aktuell = u; text = t
+        if synth.isSpeaking { synth.stopSpeaking(at: .immediate) }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+            Klang.shared.bereit { [self] in          // erst wenn das Mikrofon aus ist
+                guard aktuell === u else { return }
                 u.voice = stimme ?? AVSpeechSynthesisVoice(language: "de-DE")
                 synth.speak(u)
             }
         }
     }
 
-    func stopp() { text = nil; if synth.isSpeaking { synth.stopSpeaking(at: .immediate) } }
+    func stopp() { aktuell = nil; text = nil; if synth.isSpeaking { synth.stopSpeaking(at: .immediate) } }
 
     func speechSynthesizer(_ s: AVSpeechSynthesizer, didStart u: AVSpeechUtterance) { spricht = true }
     func speechSynthesizer(_ s: AVSpeechSynthesizer, didFinish u: AVSpeechUtterance) { vorbei(u) }
     func speechSynthesizer(_ s: AVSpeechSynthesizer, didCancel u: AVSpeechUtterance) { vorbei(u) }
     private func vorbei(_ u: AVSpeechUtterance) {
         spricht = false
-        DispatchQueue.main.async { if self.text == u.speechString { self.text = nil } }
+        DispatchQueue.main.async { if self.aktuell === u { self.aktuell = nil; self.text = nil } }
     }
 }
 
@@ -58,18 +65,18 @@ struct Sprachknopf {
 
     static func worte(_ s: String) -> [String] { s.lowercased().split { !$0.isLetter && !$0.isNumber }.map(String.init) }
 
-    /// Der Knopf, dessen Wort zuletzt gesagt wurde. ohne: Wörter, die die App gerade selbst vorliest.
-    static func finde(_ gesagt: String, _ knoepfe: [Sprachknopf], ohne: String? = nil) -> Int? {
-        let g = worte(gesagt), tabu = Set(ohne.map(worte) ?? [])
+    /// Der Knopf, dessen Wort zuletzt gesagt wurde.
+    static func finde(_ gesagt: String, _ knoepfe: [Sprachknopf]) -> Int? {
+        let g = worte(gesagt)
         var beste: (ende: Int, knopf: Int)?
-        for (i, k) in knoepfe.enumerated() { for w in k.worte.map(worte) where !w.isEmpty && w.count <= g.count && !w.allSatisfy(tabu.contains) {
+        for (i, k) in knoepfe.enumerated() { for w in k.worte.map(worte) where !w.isEmpty && w.count <= g.count {
             if let a = (0...(g.count - w.count)).last(where: { Array(g[$0..<($0 + w.count)]) == w }), a + w.count > beste?.ende ?? 0 { beste = (a + w.count, i) }
         } }
         return beste?.knopf
     }
 }
 
-/// Drückt Knöpfe auf Zuruf. Hört nur in Lektionen zu. Während gespielt wird, ist das Mikrofon aus, sonst stört es den Ton.
+/// Drückt Knöpfe auf Zuruf. Hört nur in Lektionen zu, und nicht, während vorgelesen oder gespielt wird.
 final class Sprachsteuerung: ObservableObject {
     @Published var fehlt = false                       // keine Erlaubnis oder keine Spracherkennung
     private let vorleser: Vorleser
@@ -83,7 +90,7 @@ final class Sprachsteuerung: ObservableObject {
 
     init(_ v: Vorleser) {
         vorleser = v
-        v.beiEnde = { [weak self] in self?.neu() }     // Vorgelesenes nicht mit Zurufen vermischen
+        v.beiEnde = { [weak self] in self?.neu() }     // hört erst zu, wenn fertig vorgelesen ist
     }
 
     func start() {
@@ -123,7 +130,7 @@ final class Sprachsteuerung: ObservableObject {
 
     private func neu() {
         ende()
-        guard laeuft, !knoepfe.isEmpty, let e = erkenner, SFSpeechRecognizer.authorizationStatus() == .authorized else { return }
+        guard laeuft, !knoepfe.isEmpty, vorleser.text == nil, let e = erkenner, SFSpeechRecognizer.authorizationStatus() == .authorized else { return }
         if !mikrofon {
             mikrofon = true
             Klang.shared.mithoeren("sprache") { [weak self] buf in
@@ -140,7 +147,7 @@ final class Sprachsteuerung: ObservableObject {
         aufgabe = e.recognitionTask(with: r) { [weak self] erg, fehler in
             DispatchQueue.main.async {
                 guard let self, nr == self.runde else { return }
-                if let t = erg?.bestTranscription.formattedString, let i = Sprachknopf.finde(t, self.knoepfe, ohne: self.vorleser.text) {
+                if let t = erg?.bestTranscription.formattedString, let i = Sprachknopf.finde(t, self.knoepfe) {
                     let tun = self.knoepfe[i].tun
                     self.setzen([])                     // die nächste Ansicht meldet ihre eigenen Knöpfe an
                     tun()

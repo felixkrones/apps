@@ -93,7 +93,7 @@ final class SpielModell: ObservableObject {
     /// Im Üben-Modus startet die erste richtige Taste das Stück, die Hände bleiben am Klavier.
     private func tasteImStand(_ p: Int, _ v: Int) {
         guard phase == .bereit, modus == .ueben, practice.bild().ziel.contains(where: { $0.p == p }) else { return }
-        los(); practice.taste(p, v)
+        los(sofort: true); practice.taste(p, v)
     }
 
     func einrichten() {
@@ -134,10 +134,10 @@ final class SpielModell: ObservableObject {
         einrichten()
     }
 
-    /// Im festen Tempo und beim Anhören geht es erst los, wenn der Ton ohne Mikrofon läuft, damit kein Vorzähler fehlt.
-    func los() {
-        studio.vorleser.stopp(); studio.sprache.stumm(); phase = .laeuft; seit = Date()
-        if modus == .ueben { practice.start() } else { Klang.shared.bereit { [weak self] in if self?.phase == .laeuft { self?.practice.start() } } }
+    /// Geht erst los, wenn der Ton ohne Mikrofon läuft, damit kein Vorzähler fehlt. Mit der ersten Taste sofort, damit sie zählt.
+    func los(sofort: Bool = false) {
+        studio.sprache.stumm(); studio.vorleser.stopp(); phase = .laeuft; seit = Date()
+        if sofort { practice.start() } else { Klang.shared.bereit { [weak self] in if self?.phase == .laeuft { self?.practice.start() } } }
     }
     func pause() { practice.pause(); zeitStoppen(); phase = .pause; lage += 1 }
     /// Beim Üben geht es erst mit der ersten Taste oder "Start" wieder los, im festen Tempo gleich mit dem Vorzähler.
@@ -328,7 +328,7 @@ private struct SpielerInhalt: View {
         case .laeuft: studio.sprache.stumm()
         case .pause: studio.sprache.setzen([.init(worte: ["weiter", "start"]) { m.los() }, .init(worte: ["von vorn", "von vorne"]) { m.vonVorn() }])
         case .ergebnis(let e):
-            if studio.vorlesen { studio.vorleser.lesen(e.ueberschrift, nach: studio.sprachbefehle ? 0.6 : 0.25) }
+            lesen(e.ueberschrift)
             studio.sprache.setzen([.haupt(weiter) { beiEnde(true) }, .init(worte: ["nochmal", "noch einmal", "noch mal"]) { m.nochmal() }]
                 + (uebenswert.map { s in [.init(worte: ["üben", "takte"]) { m.modus = .ueben; m.bereich = s }] } ?? []), nach: 0.5)
         }

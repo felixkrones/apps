@@ -246,12 +246,9 @@ final class Tests: XCTestCase {
         let info = [Sprachknopf.haupt("Verstanden") {}, .init(worte: ["zurück"]) {}]
         XCTAssertEqual(Sprachknopf.finde("Verstanden", info), 0); XCTAssertEqual(Sprachknopf.finde("ja gut weiter.", info), 0)
         XCTAssertEqual(Sprachknopf.finde("Zurück", info), 1); XCTAssertNil(Sprachknopf.finde("das habe ich nicht", info)); XCTAssertNil(Sprachknopf.finde("", info))
-        XCTAssertNil(Sprachknopf.finde("Töne klingen weiter", info, ohne: "Alle Töne klingen weiter.")); XCTAssertEqual(Sprachknopf.finde("klingen verstanden", info, ohne: "Alle Töne klingen weiter."), 0)
         let ergebnis = [Sprachknopf.haupt("Lektion abschließen") {}, .init(worte: ["nochmal", "noch einmal"]) {}]
         XCTAssertEqual(Sprachknopf.finde("noch einmal bitte", ergebnis), 1); XCTAssertEqual(Sprachknopf.finde("Lektion abschließen", ergebnis), 0)
         XCTAssertEqual(Sprachknopf.finde("nochmal ach nein weiter", ergebnis), 0, "das letzte Wort zählt")
-        // Kein Text der Kurses darf den Hauptknopf auslösen, während er vorgelesen wird.
-        for l in bib.alleLektionen { for s in l.schritte { if let t = s.text { XCTAssertNil(Sprachknopf.finde(t, info, ohne: t), l.id) } } }
     }
 
     func testAnhoerenUndAbschnitt() {

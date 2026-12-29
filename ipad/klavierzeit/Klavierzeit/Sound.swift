@@ -12,6 +12,8 @@ final class Klang {
     private var zuhoerer: [String: (AVAudioPCMBuffer) -> Void] = [:]      // nur auf der Lade-Queue
     private var empfaenger: [(AVAudioPCMBuffer) -> Void] = []             // dieselben für den Tonthread
     private let schloss = NSLock()
+    private enum Zustand { case nurTon, sprache, tasten }
+    private var zustand: Zustand?, ohr: AVAudioEngine?, liestVor = false, umgestellt = 0.0       // nur auf der Lade-Queue
 
     var bandLautstaerke: Float = 0.7 { didSet { bandMix.outputVolume = bandLautstaerke } }
     /// So laut spielt die App die andere Hand mit, von 0 bis 1.
@@ -40,7 +42,7 @@ final class Klang {
         bandMix.outputVolume = bandLautstaerke
         klavierMix.outputVolume = klavierLautstaerke
         let nc = NotificationCenter.default
-        nc.addObserver(forName: .AVAudioEngineConfigurationChange, object: engine, queue: nil) { [weak self] _ in self?.start() }
+        nc.addObserver(forName: .AVAudioEngineConfigurationChange, object: nil, queue: nil) { [weak self] _ in self?.start() }
         nc.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: nil) { [weak self] n in
             if (n.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt) == AVAudioSession.InterruptionType.ended.rawValue { self?.start() }
         }
@@ -48,27 +50,38 @@ final class Klang {
 
     func start() { lade.async { [self] in anwerfen() } }
 
-    /// Reihenfolge ist wichtig: erst Audiositzung, dann Mikrofonabgriff, dann Motor. Nur auf der Lade-Queue aufrufen.
+    /// Bringt Audiositzung, Ton und Mikrofon in den Zustand, der gerade gebraucht wird. Nur auf der Lade-Queue aufrufen.
+    /// Ohne Mikrofon ist der Ton am besten. Darum ist es nur an, wenn jemand zuhört und die App nicht gerade vorliest.
     private func anwerfen() {
+        let neu: Zustand = zuhoerer.isEmpty || liestVor ? .nurTon : zuhoerer["tasten"] != nil ? .tasten : .sprache
         let s = AVAudioSession.sharedInstance()
         do {
-            if !zuhoerer.isEmpty { try s.setCategory(.playAndRecord, mode: .measurement, options: [.defaultToSpeaker, .allowBluetoothA2DP]) }
-            else { try s.setCategory(.playback) }
-            try? s.setPreferredIOBufferDuration(0.005)
+            if neu != zustand {
+                ohr?.inputNode.removeTap(onBus: 0); ohr?.stop(); ohr = nil
+                engine.stop()
+                if neu == .nurTon { try s.setCategory(.playback) }
+                else { try s.setCategory(.playAndRecord, mode: neu == .tasten ? .measurement : .default, options: [.defaultToSpeaker, .allowBluetoothA2DP]) }
+                try? s.setPreferredIOBufferDuration(0.005)
+                zustand = neu
+            }
             try s.setActive(true)
-            if programm[.klavier] == nil { laden(.klavier, 0) }
             if !engine.isRunning {
-                if !zuhoerer.isEmpty {
-                    let ein = engine.inputNode
-                    ein.removeTap(onBus: 0)
-                    if ein.inputFormat(forBus: 0).sampleRate > 0 {
-                        ein.installTap(onBus: 0, bufferSize: 1024, format: nil) { [weak self] buf, _ in
-                            guard let self else { return }
-                            for h in self.schloss.withLock({ self.empfaenger }) { h(buf) }
-                        }
+                engine.prepare(); try engine.start(); umgestellt = CACurrentMediaTime()
+                // Nach einem Neustart haben die Sampler ihr Instrument verloren und geben nur noch einen Dauerton von sich.
+                let bisher = programm.isEmpty ? [.klavier: 0] : programm
+                programm = [:]
+                for (k, p) in bisher { laden(k, p) }
+            }
+            if neu != .nurTon, ohr?.isRunning != true {
+                // Eigener Motor: So bleibt der Ton vom Mikrofon unberührt.
+                let o = AVAudioEngine()
+                if o.inputNode.inputFormat(forBus: 0).sampleRate > 0 {
+                    o.inputNode.installTap(onBus: 0, bufferSize: 1024, format: nil) { [weak self] buf, _ in
+                        guard let self else { return }
+                        for h in self.schloss.withLock({ self.empfaenger }) { h(buf) }
                     }
+                    o.prepare(); try o.start(); ohr = o
                 }
-                engine.prepare(); try engine.start()
             }
         } catch { print("Ton konnte nicht gestartet werden:", error) }
     }
@@ -76,18 +89,22 @@ final class Klang {
     /// Schaltet das Mikrofon für einen Zuhörer ein (mit Empfänger) oder aus (nil). Tonerkennung und Sprachsteuerung teilen es sich.
     func mithoeren(_ wer: String, _ h: ((AVAudioPCMBuffer) -> Void)?) {
         lade.async { [self] in
-            let vorher = !zuhoerer.isEmpty
             zuhoerer[wer] = h
             schloss.withLock { empfaenger = Array(zuhoerer.values) }
-            guard vorher == zuhoerer.isEmpty else { return }
-            engine.stop()
-            if vorher { engine.inputNode.removeTap(onBus: 0) }
             anwerfen()
         }
     }
 
-    /// Meldet sich auf dem Hauptthread, wenn alle laufenden Umstellungen am Ton fertig sind.
-    func bereit(_ f: @escaping () -> Void) { lade.async { DispatchQueue.main.async(execute: f) } }
+    /// Solange die App vorliest, ist das Mikrofon aus, sonst ist die Stimme sehr leise.
+    func vorlesen(_ an: Bool) { lade.async { [self] in liestVor = an; anwerfen() } }
+
+    /// Meldet sich auf dem Hauptthread, sobald der Ton läuft und sich seit einer Umstellung 0,3 Sekunden nichts mehr geändert hat.
+    func bereit(_ f: @escaping () -> Void) {
+        lade.async { [self] in
+            let rest = umgestellt + 0.3 - CACurrentMediaTime()
+            if rest > 0 { lade.asyncAfter(deadline: .now() + rest) { self.bereit(f) } } else { DispatchQueue.main.async(execute: f) }
+        }
+    }
 
     private func laden(_ k: Kanal, _ p: Int) {
         guard programm[k] != p, let url = Bundle.main.url(forResource: "GeneralUser-GS", withExtension: "sf2") else { return }
