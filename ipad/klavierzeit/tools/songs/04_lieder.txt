@@ -9,7 +9,6 @@ takt: 4/4
 tempo: 112
 tonart: C
 stil: pop
-tipp: Der Refrain liegt unter fünf Fingern.
 A = E4q(3) E4 E4h | E4q E4 E4h | E4q G4(5) C4q.(1) D4e | E4w | F4q(4) F4 F4q. F4e |
 R: {A} F4q E4 E4 E4e E4 | E4q D4 D4 E4 | D4h G4 | {A} F4q E4 E4 E4e E4 | G4q(5) G4 F4 D4 | C4w
 L: C3w(5) | C3w | C3w | C3w | F3w(2) | C3w | D3w(4) | G3w(1) | C3w | C3w | C3w | C3w | F3w | C3w | G3w | C3w
@@ -24,7 +23,6 @@ takt: 4/4
 tempo: 120
 tonart: C
 stil: pop
-tipp: Fast jede Zeile beginnt nach einer Pause auf der Eins.
 R: rq C4q(1) E4(3) F4(4) | G4w(5) | rq C4q E4 F4 | G4w | rq C4q E4 F4 | G4h(5) E4(3) | C4h(1) E4 | D4w(2) |
 R: rh E4q(3) D4 | C4h.(1) C4q | E4h(3) G4q(5) G4 | G4q F4h. | rh E4q(3) F4(4) | G4h E4 | C4h D4 | C4w
 L: C3w(5) | C3w | C3w | C3w | C3w | C3w | C3w | G3w(1) | G3w | C3w | C3w | F3w(2) | F3w | C3w | C3h G3 | C3w
@@ -88,7 +86,6 @@ tonart: Am
 stil: folk
 klang: Guitar (F4, vierter Klang)
 auftakt: 0.5
-tipp: Einfache Fassung mit geraden Achteln.
 A = C5q(3) D5e(4) E5e(5) F5 E5 | D5q(4) B4e(2) G4(1) A4 B4 | C5q(3) A4e(1) A4 G#4 A4 | B4q(3) G#4e(2) E4q(1) A4e(1) |
 B = G5q.(5) G5e F#5(4) E5(3) | D5q(4) B4e(2) G4(1) A4 B4 |
 R: A4e(1) | {A} C5q(3) D5e E5 F5 E5 | D5q B4e(2) G4 A4 B4 | C5e(4) B4(3) A4(2) G#4(1) F#4 G#4 | A4h.(2) |
@@ -106,7 +103,7 @@ tempo: 104
 tonart: Dm
 stil: folk
 klang: Guitar (F4, vierter Klang)
-tipp: Vorzeichen: B. In Takt 7 steht ein H.
+tipp: Vorzeichen: B.
 R: D4h(1) D4q | A4h(5) A4q | E4q.(2) F4e(3) E4q(2) | D4h.(1) | rq A4q(2) C5(4) | D5h(5) C5q(4) | A4q(2) B4(3) G4(1) | A4h.(2) | rh D5q(5) |
 R: D5h D5q | C5h(4) A4q(2) | A4q(5) G4(4) F4(3) | E4q(2) C4h(1) | D4h(1) A4q(5) | G4h(4) F4q(3) | E4q(2) D4(1) C4(1) | D4h.~(2) | D4h.
 L: D3h.(4) | D3h. | C3h.(5) | D3h. | F3h.(2) | D3h. | G3h.(1) | D3h. | D3h. | D3h. | F3h. | F3h. | C3h. | D3h. | G3h. | C3h. | D3h. | D3h.
@@ -123,7 +120,6 @@ tonart: Em
 stil: folk
 klang: Organ 1 (F4)
 auftakt: 1
-tipp: Links wandert der Bass Takt für Takt.
 R: B3q(1) | E4h(1) F#4q(2) | G4h(3) A4q(4) | B4h(5) G4q(3) | E4h(1) B4q(5) | E5h(5) B4q(2) | D5h(4) B4e(2) A4(1) | B4h.~(2) | B4h B4q |
 R: E5h(5) D5q(4) | B4h(2) A4q(1) | B4e(5) B4q. E4q(1) | G4h(3) E4q(1) | G4h(3) G4q | F#4h(2) D#4q(1) | E4h.~(1) | E4h
 L: rq | E3h.(3) | G3h.(1) | A2h.(5) | C3h.(4) | E3h. | G3h. | B2h.(5) | B2h. | E3h. | G3h. | A2h. | C3h. | E3h. | B2h. | E3h. | E3h
@@ -157,7 +153,7 @@ tempo: 100
 tonart: F
 stil: walzer
 auftakt: 1
-tipp: Vorzeichen: B, nur in der letzten Zeile.
+tipp: Vorzeichen: B.
 R: C4e.(1) C4s | D4q(2) C4(1) F4(4) | E4h(3) C4e.(1) C4s | D4q(2) C4(1) G4(5) | F4h(4) C4e.(1) C4s | C5q(5) A4(3) F4(1) | E4q(2) D4(1) Bb4e.(5) Bb4s | A4q(4) F4(2) G4(3) | F4h(2)
 L: rq | F3h.(2) | C3h.(5) | C3h. | F3h. | F3h. | Bb2h.(5) | C3h.(4) | F3h
 C: . | F | C7 | C7 | F | F | Bb | F C7 | F

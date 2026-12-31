@@ -81,7 +81,6 @@ struct LektionsAblauf: View {
             let n = folgende
             studio.sprache.setzen((n.map { n in [.haupt("Nächste Lektion") { ende(n) }] } ?? []) + [.init(worte: ["fertig"]) { ende(nil) }])
         } else if lektion.schritte[i].art == "info" {
-            let s = lektion.schritte[i]
             if studio.vorlesen { studio.vorleser.lesen(lektion.ansage(i, nil)) }
             studio.sprache.setzen([.haupt("Verstanden") { weiter() }] + (i > 0 ? [.init(worte: ["zurück"]) { gehe(zu: i - 1) }] : []))
         }

@@ -24,7 +24,7 @@ final class SpielModell: ObservableObject {
     @Published var hand: HandWahl
     @Published var tempo: Int
     @Published var bereich: ClosedRange<Int>? { didSet { if bereich != oldValue { start = nil } } }
-    @Published private(set) var start: Int?               // angetippte Note, ab der gespielt wird (Ticks)
+    @Published private(set) var start: Int?               // angetippte Note oder aufgeschlagene Seite, ab der gespielt wird (Ticks)
     @Published private(set) var lage = 0                  // zählt hoch, wenn die Noten neu stehen
     @Published var leicht = false
     @Published private(set) var blatt = false            // nur Noten statt Spieler
@@ -35,6 +35,7 @@ final class SpielModell: ObservableObject {
     private(set) var score: Score
     private var seit: Date?
     private let pedalFest: Bool?
+    private var zu = false
     unowned let studio: Studio
     unowned let bib: Bibliothek
 
@@ -63,7 +64,7 @@ final class SpielModell: ObservableObject {
         }) { [weak self] p, v, schirm in
             guard let self else { return }
             if self.blatt {
-                if v > 0 { DispatchQueue.main.async { self.seiten.taste(p, folgen: self.studio.umblaettern) } }
+                if v > 0 { DispatchQueue.main.async { if self.phase != .laeuft { self.seiten.taste(p, folgen: self.studio.umblaettern) } } }
                 return
             }
             self.practice.taste(p, v, echo: schirm, alter: !schirm && self.studio.mikrofonAn ? MikrofonEingang.verzug : 0)
@@ -80,28 +81,28 @@ final class SpielModell: ObservableObject {
         einrichten()
     }
 
-    func schliessen() { studio.weghoeren(self); zeitStoppen(); practice.pause() }
+    func schliessen() { studio.weghoeren(self); zeitStoppen(); zu = true; practice.pause() }
 
     /// Wechselt zwischen Spieler und Notenblatt.
     func zeigen(noten: Bool) {
         guard noten != blatt else { return }
         practice.pause(); zeitStoppen()
-        blatt = noten; bereich = nil
+        blatt = noten; bereich = nil; start = nil
         einrichten()
     }
 
     /// Im Üben-Modus startet die erste richtige Taste das Stück, die Hände bleiben am Klavier.
     private func tasteImStand(_ p: Int, _ v: Int) {
-        guard phase == .bereit, modus == .ueben, practice.bild().ziel.contains(where: { $0.p == p }) else { return }
+        guard !blatt, phase == .bereit, modus == .ueben, practice.bild().ziel.contains(where: { $0.p == p }) else { return }
         los(sofort: true); practice.taste(p, v)
     }
 
     func einrichten() {
         var e = Practice.Einstellung()
-        e.modus = modus; e.hand = hand; e.tempo = Double(tempo) / 100
+        e.modus = blatt ? .vorspielen : modus; e.hand = hand; e.tempo = Double(tempo) / 100
         (e.von, e.bis) = bereichTicks
         if let start { e.von = start }
-        e.pedal = pedal && !studio.midi.geraete.isEmpty
+        e.pedal = pedal && !blatt && !studio.midi.geraete.isEmpty
         e.hilfeNach = studio.hilfeNach; e.metronom = studio.metronom
         let lautsprecher = AVAudioSession.sharedInstance().currentRoute.outputs.contains { $0.portType == .builtInSpeaker }
         e.begleitung = studio.begleitung && !(studio.mikrofonAn && lautsprecher)
@@ -124,7 +125,13 @@ final class SpielModell: ObservableObject {
         einrichten()
     }
 
-    func vonVorn() { start = nil; einrichten() }
+    func vonVorn() { start = nil; if blatt { seiten.vonVorn() }; einrichten() }
+
+    /// Wer im Notenblatt von Hand blättert, hält das Stück an. "Start" beginnt dann auf der neuen Seite.
+    func blaettern(_ d: Int) {
+        if phase == .laeuft || phase == .pause { einrichten() }
+        seiten.blaettern(d)
+    }
 
     func fassung(_ l: Bool) {
         practice.pause()
@@ -136,8 +143,9 @@ final class SpielModell: ObservableObject {
 
     /// Geht erst los, wenn der Ton ohne Mikrofon läuft, damit kein Vorzähler fehlt. Mit der ersten Taste sofort, damit sie zählt.
     func los(sofort: Bool = false) {
+        if blatt && phase == .bereit { start = seiten.anfang; einrichten() }
         studio.sprache.stumm(); studio.vorleser.stopp(); phase = .laeuft; seit = Date()
-        if sofort { practice.start() } else { Klang.shared.bereit { [weak self] in if self?.phase == .laeuft { self?.practice.start() } } }
+        if sofort { practice.start() } else { Klang.shared.bereit { [weak self] in if let self, self.phase == .laeuft, !self.zu { self.practice.start() } } }
     }
     func pause() { practice.pause(); zeitStoppen(); phase = .pause; lage += 1 }
     /// Beim Üben geht es erst mit der ersten Taste oder "Start" wieder los, im festen Tempo gleich mit dem Vorzähler.
@@ -150,6 +158,7 @@ final class SpielModell: ObservableObject {
 
     private func fertig(_ e: Ergebnis) {
         zeitStoppen()
+        if blatt { vonVorn(); return }        // im Notenblatt wird nicht bewertet
         if modus == .anhoeren { einrichten(); return }
         for (i, g) in e.abschnitte.enumerated() where !g.isNaN && i < guete.count { guete[i] = g }
         bib.eintragen(original.id, e, ganz: bereich == nil && start == nil && (hand == .rechts || hand == (original.haende.count > 1 ? .beide : original.haende[0])))
@@ -240,7 +249,7 @@ private struct SpielerInhalt: View {
             let blattH = g.size.height - kopfH - 78 - klavierH
             VStack(spacing: 0) {
                 kopfzeile(schmal).frame(height: kopfH).background(Farbe.einband)
-                if m.blatt { Notenblatt(b: m.seiten, score: m.score, hand: m.hand) } else { spielflaeche(blattH, klavierH) }
+                if m.blatt { Notenblatt(m: m, b: m.seiten) } else { spielflaeche(blattH, klavierH) }
             }
         }
         .ignoresSafeArea(edges: .bottom)
@@ -377,18 +386,16 @@ private struct SpielerInhalt: View {
     }
 
     @ViewBuilder private var werkzeuge: some View {
-        if !m.blatt {
-            Menu {
-                Picker("Tempo", selection: $m.tempo) { ForEach([50, 60, 70, 80, 90, 100, 110], id: \.self) { Text("\($0) %").tag($0) } }
-            } label: {
-                Label("\(m.tempo) %", systemImage: "metronome").font(.ui(17, .medium)).monospacedDigit().foregroundStyle(Farbe.tinte).lineLimit(1).fixedSize()
-                    .padding(.horizontal, 14).frame(height: 46).background(.white.opacity(0.75), in: RoundedRectangle(cornerRadius: 10))
-            }.accessibilityLabel("Tempo \(m.tempo) Prozent")
-        }
+        Menu {
+            Picker("Tempo", selection: $m.tempo) { ForEach([50, 60, 70, 80, 90, 100, 110], id: \.self) { Text("\($0) %").tag($0) } }
+        } label: {
+            Label("\(m.tempo) %", systemImage: "metronome").font(.ui(17, .medium)).monospacedDigit().foregroundStyle(Farbe.tinte).lineLimit(1).fixedSize()
+                .padding(.horizontal, 14).frame(height: 46).background(.white.opacity(0.75), in: RoundedRectangle(cornerRadius: 10))
+        }.accessibilityLabel("Tempo \(m.tempo) Prozent")
         Button { optionen = true } label: {
             Image(systemName: "slider.horizontal.3").font(.ui(20, .medium)).foregroundStyle(Farbe.tinte).frame(width: 52, height: 52)
         }.accessibilityLabel("Anzeige und Ton")
-        .popover(isPresented: $optionen) { SpielOptionen(nurNoten: m.blatt, pedal: m.score.pedal != nil && auftrag.pedal == nil).padding(22).frame(width: 400) }
+        .popover(isPresented: $optionen) { SpielOptionen(pedal: m.score.pedal != nil && auftrag.pedal == nil).padding(22).frame(width: 400) }
         if auftrag.weiter != nil { StimmSchalter(sprache: studio.sprache) }
     }
 
@@ -396,13 +403,7 @@ private struct SpielerInhalt: View {
 
     private var steuerleiste: some View {
         HStack(spacing: 14) {
-            Button { m.phase == .laeuft ? m.pause() : m.los() } label: {
-                Label(m.phase == .laeuft ? "Pause" : m.phase == .pause ? "Weiter" : "Start", systemImage: m.phase == .laeuft ? "pause.fill" : "play.fill")
-                    .frame(width: 108)
-            }
-            .buttonStyle(Hauptknopf()).disabled(m.phase == .laden)
-            Button { m.vonVorn() } label: { Image(systemName: "backward.end.fill").font(.ui(20)).foregroundStyle(Farbe.tinte).frame(width: 48, height: 58) }
-                .accessibilityLabel("Von vorn").opacity(m.phase == .bereit && m.start == nil ? 0.35 : 1)
+            StartKnopf(m: m)
             if m.practice.abschnitte.count > 1 {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 6) {
@@ -483,6 +484,20 @@ private struct SpielerInhalt: View {
             t += abs(v) < 40 ? (e.unzeitig == 0 ? "\nDein Timing passt genau." : "") : v > 0 ? "\nDu bist im Schnitt etwas spät dran (\(v) ms)." : "\nDu bist im Schnitt etwas zu früh (\(-v) ms)."
         }
         return t
+    }
+}
+
+/// Start, Pause, Weiter und Von vorn, im Spieler wie im Notenblatt.
+struct StartKnopf: View {
+    @ObservedObject var m: SpielModell
+    var body: some View {
+        Button { m.phase == .laeuft ? m.pause() : m.los() } label: {
+            Label(m.phase == .laeuft ? "Pause" : m.phase == .pause ? "Weiter" : "Start", systemImage: m.phase == .laeuft ? "pause.fill" : "play.fill")
+                .frame(width: 108)
+        }
+        .buttonStyle(Hauptknopf()).disabled(m.phase == .laden)
+        Button { m.vonVorn() } label: { Image(systemName: "backward.end.fill").font(.ui(20)).foregroundStyle(Farbe.tinte).frame(width: 48, height: 58) }
+            .accessibilityLabel("Von vorn").opacity(m.phase == .bereit && m.start == nil ? 0.35 : 1)
     }
 }
 
@@ -572,32 +587,27 @@ struct Umschalter<T: Hashable>: View {
 
 struct SpielOptionen: View {
     @EnvironmentObject var studio: Studio
-    var nurNoten = false
     var pedal = false
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            if !nurNoten {
-                Text("Tasten zeigen").font(.ui(17, .semibold))
-                Picker("Tasten zeigen", selection: $studio.hilfe) {
-                    Text("Immer").tag(0); Text("Nach 3 Sekunden").tag(1); Text("Nie").tag(2)
-                }.pickerStyle(.segmented)
-                Text("Namen auf den Tasten").font(.ui(17, .semibold))
-                Picker("Namen auf den Tasten", selection: $studio.tastennamen) {
-                    ForEach(Tastennamen.allCases) { Text($0.rawValue).tag($0) }
-                }.pickerStyle(.segmented)
-            }
+            Text("Tasten zeigen").font(.ui(17, .semibold))
+            Picker("Tasten zeigen", selection: $studio.hilfe) {
+                Text("Immer").tag(0); Text("Nach 3 Sekunden").tag(1); Text("Nie").tag(2)
+            }.pickerStyle(.segmented)
+            Text("Namen auf den Tasten").font(.ui(17, .semibold))
+            Picker("Namen auf den Tasten", selection: $studio.tastennamen) {
+                ForEach(Tastennamen.allCases) { Text($0.rawValue).tag($0) }
+            }.pickerStyle(.segmented)
             Toggle("Notennamen in den Noten", isOn: $studio.notennamen)
             Toggle("Fingersatz", isOn: $studio.fingersatz)
             Toggle("Akkordsymbole", isOn: $studio.akkorde)
             if pedal { Toggle("Pedal", isOn: $studio.pedal) }
-            if !nurNoten {
-                Divider()
-                Toggle("Begleitband", isOn: $studio.begleitung)
-                regler("Lautstärke der Band", $studio.bandLaut, an: studio.begleitung)
-                Toggle("Andere Hand mitspielen lassen", isOn: $studio.andereHand)
-                regler("Lautstärke der anderen Hand", $studio.andereHandLaut, an: studio.andereHand)
-                Toggle("Metronom", isOn: $studio.metronom)
-            }
+            Divider()
+            Toggle("Begleitband", isOn: $studio.begleitung)
+            regler("Lautstärke der Band", $studio.bandLaut, an: studio.begleitung)
+            Toggle("Andere Hand mitspielen lassen", isOn: $studio.andereHand)
+            regler("Lautstärke der anderen Hand", $studio.andereHandLaut, an: studio.andereHand)
+            Toggle("Metronom", isOn: $studio.metronom)
         }
         .font(.ui(17)).tint(Farbe.tinte)
     }

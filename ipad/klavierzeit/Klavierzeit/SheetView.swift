@@ -49,6 +49,19 @@ final class BlattModell: ObservableObject {
         springen(zu: s.zeilen[ziel * jeSeite].takte.lowerBound)
     }
 
+    /// Erster Takt der aufgeschlagenen Seite in Ticks, nil = Anfang des Stücks.
+    var anfang: Int? {
+        guard seite > 0, let s = satz else { return nil }
+        return s.score.bars[s.zeilen[seite * jeSeite].takte.lowerBound][0]
+    }
+
+    /// Das laufende Stück gibt den Takt vor.
+    func mitgehen(takt t: Int) {
+        guard let s = satz, takt != t else { return }
+        takt = t; leser?.beginnen(takt: t); erwartungMerken()
+        aufschlagen(s.zeile(bei: s.score.bars[t][0]))
+    }
+
     /// Eine gespielte Taste: Übungszeit zählen und, wenn gewünscht, die Stelle suchen und umblättern.
     func taste(_ p: Int, folgen: Bool = true) {
         let jetzt = Date()
@@ -60,23 +73,31 @@ final class BlattModell: ObservableObject {
         let z = s.zeile(bei: s.score.bars[t][0])
         if z == zeile - 1, t == s.zeilen[z].takte.upperBound { return }       // Wackeln am Zeilenwechsel nicht mitmachen
         if takt != t { takt = t }
+        aufschlagen(z)
+    }
+
+    /// Zeigt die Seite mit dieser Zeile, in der letzten Zeile oben schon die nächste Seite.
+    private func aufschlagen(_ z: Int) {
         zeile = z
         let neu = z / jeSeite, vor = z % jeSeite == jeSeite - 1 && jeSeite > 1 && neu + 1 < seiten
         if neu != seite || vor != vorschau { withAnimation(.easeInOut(duration: 0.25)) { seite = neu; vorschau = vor } }
     }
 
+    func vonVorn() { if satz != nil { springen(zu: 0) } }
     func stoppen() { takt = nil; vorschau = false }
     func zeitAbholen() -> Double { defer { gespielt = 0; letzteTaste = nil }; return gespielt }
 }
 
 /// Nur die Noten, Seite für Seite. Blättert auf Wunsch von selbst weiter, wenn die App das Klavier hört.
+/// Mit "Start" laufen Band, andere Hand und Metronom im Tempo mit, ab der aufgeschlagenen Seite und ohne Bewertung.
 struct Notenblatt: View {
+    @ObservedObject var m: SpielModell
     @ObservedObject var b: BlattModell
-    let score: Score
-    let hand: HandWahl
     @EnvironmentObject var studio: Studio
     @EnvironmentObject var midi: MIDIEingang
 
+    private var score: Score { m.score }
+    private var hand: HandWahl { m.hand }
     private var optionen: Satz.Optionen { .init(finger: studio.fingersatz, akkorde: studio.akkorde, namen: studio.notennamen, pedal: studio.pedal) }
 
     var body: some View {
@@ -87,17 +108,23 @@ struct Notenblatt: View {
                     .padding(.horizontal, 36).padding(.vertical, 14)
                     .frame(width: g.size.width, height: g.size.height, alignment: .top)
                     .contentShape(Rectangle())
-                    .onTapGesture { ort in b.blaettern(ort.x > g.size.width / 2 ? 1 : -1) }
+                    .onTapGesture { ort in if m.phase == .laeuft { m.pause() } else { m.blaettern(ort.x > g.size.width / 2 ? 1 : -1) } }
                     .gesture(DragGesture(minimumDistance: 40).onEnded { d in
-                        if abs(d.translation.width) > abs(d.translation.height) { b.blaettern(d.translation.width < 0 ? 1 : -1) }
+                        if abs(d.translation.width) > abs(d.translation.height) { m.blaettern(d.translation.width < 0 ? 1 : -1) }
                     })
                     .onAppear { b.setzen(score, hand, platz, optionen) }
                     .onChange(of: "\(score.fifths)\(score.events.count)\(hand)\(optionen)\(platz)") { b.setzen(score, hand, platz, optionen) }
             }
             .background(Farbe.papier)
-            leiste.frame(height: 64).background(Farbe.einband)
+            leiste.frame(height: 78).background(Farbe.einband)
         }
         .onChange(of: studio.umblaettern) { _, an in if !an { b.stoppen() } }
+        .task(id: m.phase == .laeuft) {
+            while m.phase == .laeuft, !Task.isCancelled {
+                if studio.umblaettern { b.mitgehen(takt: score.takt(bei: max(m.start ?? 0, Int(m.practice.bild().pos)))) }
+                try? await Task.sleep(for: .milliseconds(100))
+            }
+        }
     }
 
     private func seite(_ platz: CGSize) -> some View {
@@ -122,15 +149,16 @@ struct Notenblatt: View {
 
     private var leiste: some View {
         HStack(spacing: 10) {
+            StartKnopf(m: m)
             pfeil("chevron.left", "Vorige Seite", -1, b.seite > 0 || b.vorschau)
             Text("Seite \(b.seite + 1) von \(b.seiten)").font(.ui(18, .medium)).monospacedDigit().foregroundStyle(Farbe.tinte)
             pfeil("chevron.right", "Nächste Seite", 1, b.seite + 1 < b.seiten)
             Spacer()
-            if studio.umblaettern { Text(quelle).font(.ui(16)).foregroundStyle(Farbe.tinteLeise).lineLimit(1) }
+            if studio.umblaettern && m.phase != .laeuft { Text(quelle).font(.ui(16)).foregroundStyle(Farbe.tinteLeise).lineLimit(1) }
             Toggle("Automatisch umblättern", isOn: $studio.umblaettern).font(.ui(18, .medium)).foregroundStyle(Farbe.tinte).tint(Farbe.tinte)
                 .fixedSize().padding(.leading, 14)
         }
-        .padding(.horizontal, 24)
+        .padding(.horizontal, 20)
     }
 
     private var quelle: String {
@@ -139,7 +167,7 @@ struct Notenblatt: View {
     }
 
     private func pfeil(_ bild: String, _ name: String, _ d: Int, _ an: Bool) -> some View {
-        Button { b.blaettern(d) } label: { Image(systemName: bild).font(.ui(20, .semibold)).foregroundStyle(Farbe.tinte).frame(width: 52, height: 52) }
+        Button { m.blaettern(d) } label: { Image(systemName: bild).font(.ui(20, .semibold)).foregroundStyle(Farbe.tinte).frame(width: 52, height: 52) }
             .disabled(!an).opacity(an ? 1 : 0.3).accessibilityLabel(name)
     }
 }

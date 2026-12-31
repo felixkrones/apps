@@ -62,8 +62,8 @@ kurs = [
    spiel('jingle-bells', 'vorspielen', 'R', tempo=80)]),
   dict(id='l15', titel='When the Saints', schritte=[
    info('Pausen zählen mit', 'In "When the Saints" beginnt fast jede Zeile mit einer Pause auf der Eins. Zähle die Eins mit und steig auf der Zwei ein.'),
-   spiel('saints', 'ueben', 'R', titel='When the Saints', tipp=''),
-   spiel('saints', 'vorspielen', 'R', tempo=80, titel='When the Saints', tipp=''),
+   spiel('saints', 'ueben', 'R', titel='When the Saints'),
+   spiel('saints', 'vorspielen', 'R', tempo=80, titel='When the Saints'),
    spiel('largo', 'ueben', 'R', 0, 7, titel='Largo')]),
  ]),
  dict(titel='Die linke Hand', text='Bass, dann beide Hände', lektionen=[
@@ -81,8 +81,8 @@ kurs = [
    spiel('hand-in-hand', 'vorspielen', 'B', tempo=80)]),
   dict(id='l23', titel='Ode mit beiden Händen', schritte=[
    info('So übst du am besten', 'Den Anfang der rechten Hand kennst du schon, neu ist die linke. Spiel so langsam, dass keine Fehler passieren, denn auch Fehler prägen sich ein. Klappt eine Stelle dreimal hintereinander, mach das Tempo etwas höher. Zehn Minuten am Tag bringen mehr als eine Stunde am Sonntag.'),
-   spiel('ode', 'ueben', 'L', 0, 7, tipp=''),
-   spiel('ode', 'ueben', 'B', 0, 7, tipp=''),
+   spiel('ode', 'ueben', 'L', 0, 7),
+   spiel('ode', 'ueben', 'B', 0, 7),
    spiel('ode', 'ueben', 'B', 8, 15),
    spiel('ode', 'vorspielen', 'B', tempo=70)]),
  ]),
@@ -129,7 +129,7 @@ kurs = [
    spiel('amazing-grace', 'ueben', 'R'),
    spiel('amazing-grace', 'ueben', 'B'),
    spiel('amazing-grace', 'vorspielen', 'B', tempo=70),
-   spiel('rising-sun', 'ueben', 'R', tipp=''),
+   spiel('rising-sun', 'ueben', 'R'),
    spiel('rising-sun', 'ueben', 'B'),
    spiel('rising-sun', 'vorspielen', 'B', tempo=70)]),
   dict(id='l44', titel='Tonleitern', schritte=[

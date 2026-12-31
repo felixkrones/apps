@@ -411,6 +411,19 @@ final class Tests: XCTestCase {
         } }
     }
 
+    /// Läuft das Stück im Notenblatt mit, ist jeder Takt zu sehen.
+    @MainActor func testBlattGehtMit() {
+        for s in bib.songs {
+            let b = BlattModell()
+            b.setzen(s, .beide, CGSize(width: 1300, height: 850), .init())
+            for t in s.bars.indices {
+                b.mitgehen(takt: t)
+                XCTAssertEqual(b.takt, t); XCTAssertTrue(b.plaetze.contains(b.satz!.zeile(bei: s.bars[t][0])), "\(s.id) Takt \(t)")
+            }
+            XCTAssertEqual(b.seite, b.seiten - 1, s.id)
+        }
+    }
+
     @MainActor func testBlaetternVonHand() {
         let b = BlattModell()
         b.setzen(bib.song("elise")!, .beide, CGSize(width: 1300, height: 850), .init())
@@ -419,6 +432,8 @@ final class Tests: XCTestCase {
         b.blaettern(1); XCTAssertEqual(b.seite, 1); XCTAssertEqual(b.plaetze.first, b.jeSeite)
         for _ in 0..<20 { b.blaettern(1) }
         XCTAssertEqual(b.seite, b.seiten - 1)
+        XCTAssertGreaterThan(b.anfang!, 0)
+        b.vonVorn(); XCTAssertEqual(b.seite, 0); XCTAssertNil(b.anfang)
         XCTAssertEqual(Seiten.plaetze(seite: 0, zeilen: 5, jeSeite: 3, vorschau: true), [3, 4, 2])
         XCTAssertEqual(Seiten.plaetze(seite: 1, zeilen: 5, jeSeite: 3, vorschau: true), [3, 4, nil], "letzte Seite: keine Vorschau")
     }

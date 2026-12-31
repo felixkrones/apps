@@ -11,7 +11,7 @@ Learn piano on the iPad. You start with real songs from the first lesson, the ap
 - **Three ways to play:** Listen ("Anhören"), practise at your own speed ("Üben"), or play in tempo with a backing band and earn stars ("Im Tempo"). Drag the notes and tap one to start from there.
 - **Pedal:** Shows when to press, change and release the sustain pedal, and checks it if the piano is connected.
 - **Reading aloud and voice control:** In a lesson, the app can read the texts to you with the best German voice on the iPad, and you can say "Weiter" instead of tapping the button.
-- **Only the notes ("Noten"):** Shows the sheet music page by page. If "Automatisch umblättern" is on, the app follows your playing and turns the pages for you. Wrong or missed notes are fine.
+- **Only the notes ("Noten"):** Shows the sheet music page by page. If "Automatisch umblättern" is on, the app follows your playing and turns the pages for you. Wrong or missed notes are fine. "Start" lets the band, the other hand and the metronome play along in tempo.
 - **Import:** MIDI and MusicXML files, each also in an easy version.
 - **Profiles and statistics:** Separate progress for everyone who plays, minutes per day and most played pieces.
 

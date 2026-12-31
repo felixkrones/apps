@@ -70,7 +70,7 @@ takt: 4/4
 tempo: 72
 tonart: Am
 stil: ruhig
-tipp: Von f-Moll verlegt, ohne Vorschläge. Achte auf Dis und Fis.
+tipp: Achte auf Dis und Fis.
 M = rq E5e(2) G5(4) F#5q(3) E5(2) |
 Z = D5h(4) B4(2) | D5h(4) B4(2) | B4q(2) A4h.~(1) | A4w |
 F = re E5e(1) F#5(2) G#5(3) A5(1) B5(2) D#6(4) B5(2) | A5q(1) A5h.(5) | A5h(5) G#5(4) | E5h(2) D#5(1) | B4q(2) A4h.~(1) | A4w |
@@ -88,7 +88,6 @@ tempo: 56
 tonart: Em
 stil: keine
 auftakt: 1
-tipp: Op. 28 Nr. 4. Links Halbe statt Achtel.
 R: B3e.(1) B4s(5) | B4h.(4) C5q(5) | B4h.(4) C5q(5) | B4h.(4) C5q(5) | B4h.(4) Bb4q(3) | A4h.(3) B4q(4) | A4h.(3) B4q(4) | A4h.(3) B4e.(4) A4s(3) | A4h.(3) G#4q~(2) |
 R: G#4q A4e(2) B4(3) D5(5) C5(4) E4(1) A4(3) | F#4h.(2) A4q(4) | F#4h.(2) A4q(4) | G4e(5) F#4(4) C4(2) B3(1) D#4(2) F#4(3) D5et(5) C5(4) B4(3) |
 R: B4h.(3) C5q(4) | B4h.(3) C5q(4) | B4h.(3) C5q(4) | B4e.(3) A#4s(2) A#4q(2) A5q(5) F#5e.(4) E5s(3) | E5e(3) D#5(2) C6(5) D#5(1) D#5(1) E5(2) G5(4) B4(1) | D5e(4) C5(3) E5et(5) E4(1) A4(3) F#4q.(2) A4e(4) |

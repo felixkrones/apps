@@ -62,7 +62,6 @@ takt: 4/4
 tempo: 108
 tonart: C
 stil: hymne
-tipp: Links Viertel, rechts wandert derselbe Griff.
 A = E4e(1) G4(2) C5(5) G4 E4 G4 C5 G4 | E4e(1) G4(2) B4(4) G4 E4 G4 B4 G4 | F4e(1) A4(3) C5(5) A4 F4 A4 C5 A4 | D4e(1) G4(3) B4(5) G4 D4 G4 B4 G4 |
 R: {A} {A} E5q.(5) D5e(4) C5h(3) | D5q.(5) C5e(4) B4h(3) | C5q.(4) B4e(3) A4h(2) | B4h(3) D5(5) | E5q.(5) D5e(4) C5h(3) | D5q.(5) C5e(4) B4h(3) | C5q(4) A4(2) B4(3) D5(5) | C5w(4) | {A} [E4(1) G4(2) C5(5)]w
 P = C3q(5) C3 C3 C3 | E3q(3) E3 E3 E3 | F3q(2) F3 F3 F3 | G3q(1) G3 G3 G3 |
